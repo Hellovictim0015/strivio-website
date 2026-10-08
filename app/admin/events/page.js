@@ -89,11 +89,16 @@ function AdminEventsInner() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-[#0B1F33] font-bold text-base">{e.name}</p>
                     <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${STATUS_STYLES[e.status]}`}>{e.status}</span>
-                    {!e.is_active && <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Deactivated by partner</span>}
+                    {e.visibility === 'locked' && <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-800/80 text-white">🔒 Locked</span>}
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#F5F7F3] text-[#0B1F33]/60 capitalize">{e.creator_type}-created</span>
+                    {!e.is_active && <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Deactivated</span>}
                   </div>
-                  <p className="text-[#0B1F33]/50 text-xs mt-1">{new Date(e.event_time).toLocaleString()} · {e.location || "—"} · ₹{Number(e.price).toLocaleString()}</p>
-                  <p className="text-[#0B1F33]/50 text-xs mt-1">{e.capacity_type === "unlimited" ? "Unlimited capacity" : `${e.booked_slots}/${e.total_slots} registered`}</p>
-                  <p className="text-[#0B1F33]/40 text-xs mt-1">By {e.partner_name} ({e.partner_email})</p>
+                  <p className="text-[#0B1F33]/50 text-xs mt-1">{new Date(e.event_time).toLocaleString()} · {e.location || "—"} · ₹{Number(e.price).toLocaleString()}/person</p>
+                  <p className="text-[#0B1F33]/50 text-xs mt-1">{e.capacity_type === "unlimited" ? "Unlimited capacity" : `${e.booked_slots}/${e.total_slots} person-slots filled`}</p>
+                  <p className="text-[#0B1F33]/40 text-xs mt-1">By {e.organizer_name} ({e.organizer_email})</p>
+                  <p className="text-[#0B1F33]/40 text-xs mt-1">
+                    {e.confirmed_count} confirmed · {e.pending_payment_count} pending payment · ₹{Number(e.revenue_collected).toLocaleString()} collected
+                  </p>
                   {e.rejection_reason && <p className="text-red-400 text-xs mt-1">Rejection reason: {e.rejection_reason}</p>}
                 </div>
                 {e.status === "PENDING" && (

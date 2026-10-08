@@ -30,7 +30,11 @@ function ListingCard({ c, router, distance }) {
             <p className="text-[#0B1F33] font-bold text-base">{c.name}</p>
             <p className="text-[#0B1F33]/50 text-xs mt-0.5">{c.city || c.partner_name}</p>
           </div>
-          <span className="text-[#83C52B] font-bold text-sm flex-shrink-0 ml-2">₹{Number(c.price).toLocaleString()}/{c.price_period}</span>
+          {c.occupancy?.totalCapacity != null && (
+            <span className={`text-xs font-bold flex-shrink-0 ml-2 ${c.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+              {c.occupancy.occupied}/{c.occupancy.totalCapacity}{c.occupancy.isFull ? ' Full' : ''}
+            </span>
+          )}
         </div>
         <button onClick={() => router.push(`/user/center?id=${c.id}`)} className="w-full bg-[#0B1F33] text-white font-semibold rounded-xl py-2.5 text-sm hover:bg-[#071525] transition-colors mt-3">
           View Details
@@ -86,8 +90,7 @@ function CenterListingInner() {
 
   const sortedListings = useMemo(() => {
     return [...listings].sort((a, b) => {
-      if (sort === "price_low") return a.price - b.price;
-      if (sort === "price_high") return b.price - a.price;
+      if (sort === "availability") return (a.occupancy?.occupied ?? 0) - (b.occupancy?.occupied ?? 0);
       return 0;
     });
   }, [listings, sort]);
@@ -129,8 +132,7 @@ function CenterListingInner() {
           </div>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-white border border-gray-100 rounded-xl px-4 py-2 text-sm text-[#0B1F33] outline-none">
             <option value="recommended">Sort: Recommended</option>
-            <option value="price_low">Sort: Price (Low to High)</option>
-            <option value="price_high">Sort: Price (High to Low)</option>
+            <option value="availability">Sort: Most Available</option>
           </select>
         </div>
       </div>

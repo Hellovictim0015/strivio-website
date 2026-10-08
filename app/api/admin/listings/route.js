@@ -20,7 +20,7 @@ export async function GET(request) {
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
   const listings = await query(
-    `SELECT pl.id, pl.name, pl.price, pl.price_period, pl.city, pl.status, pl.is_active, pl.images,
+    `SELECT pl.id, pl.name, pl.total_capacity, pl.city, pl.status, pl.is_active, pl.images,
             pl.created_at, pl.rejection_reason,
             c.name AS category_name,
             p.id AS partner_id, p.business_name AS partner_name, p.email AS partner_email

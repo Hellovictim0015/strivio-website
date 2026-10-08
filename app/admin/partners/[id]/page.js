@@ -38,10 +38,16 @@ export default function AdminPartnerDetail() {
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div>
             <h1 className="text-[#0B1F33] font-black text-2xl">{partner.business_name}</h1>
-            <p className="text-[#0B1F33]/50 text-sm mt-1">{partner.name} · {partner.email} · {partner.phone}</p>
-            <p className="text-[#0B1F33]/40 text-sm mt-1">{[partner.address, partner.city].filter(Boolean).join(", ") || "No address"}</p>
+            <p className="text-[#0B1F33]/50 text-sm mt-1">{partner.name} · {partner.email} · {partner.phone}{partner.staff_phone ? ` (staff: ${partner.staff_phone})` : ""}</p>
+            <p className="text-[#0B1F33]/40 text-sm mt-1">{[partner.address, partner.city, partner.pincode].filter(Boolean).join(", ") || "No address"}</p>
+            {(partner.opening_time || partner.closing_time) && (
+              <p className="text-[#0B1F33]/40 text-sm mt-1">Hours: {partner.opening_time || "—"} – {partner.closing_time || "—"}</p>
+            )}
           </div>
-          <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${partner.status === 'active' ? 'bg-[#EAF5D9] text-[#83C52B]' : 'bg-red-50 text-red-400'}`}>{partner.status}</span>
+          <div className="flex flex-col items-end gap-2">
+            <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${partner.status === 'active' ? 'bg-[#EAF5D9] text-[#83C52B]' : 'bg-red-50 text-red-400'}`}>{partner.status}</span>
+            {partner.is_hidden ? <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Hidden by partner</span> : null}
+          </div>
         </div>
         {partner.description && <p className="text-[#0B1F33]/60 text-sm mt-4">{partner.description}</p>}
       </div>
@@ -54,7 +60,7 @@ export default function AdminPartnerDetail() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
-                {['Name', 'Category', 'Price', 'Status', 'Active'].map((h) => (
+                {['Name', 'Category', 'Capacity', 'Status', 'Active'].map((h) => (
                   <th key={h} className="px-5 py-3 text-left text-[10px] font-bold text-[#0B1F33]/40 uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
@@ -64,7 +70,7 @@ export default function AdminPartnerDetail() {
                 <tr key={l.id} className="border-b border-gray-50">
                   <td className="px-5 py-3 text-[#0B1F33] font-semibold text-sm">{l.name}</td>
                   <td className="px-5 py-3 text-[#0B1F33]/60 text-sm">{l.category_name}</td>
-                  <td className="px-5 py-3 text-[#0B1F33]/60 text-sm">₹{Number(l.price).toLocaleString()}</td>
+                  <td className="px-5 py-3 text-[#0B1F33]/60 text-sm">{l.total_capacity ?? "Unlimited"}</td>
                   <td className="px-5 py-3"><span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${STATUS_STYLES[l.status]}`}>{l.status}</span></td>
                   <td className="px-5 py-3 text-[#0B1F33]/60 text-sm">{l.is_active ? 'Yes' : 'No'}</td>
                 </tr>

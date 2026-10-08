@@ -9,13 +9,15 @@ export async function GET(request, { params }) {
 
   const { id } = await params;
   const partner = await queryOne(
-    "SELECT id, name, business_name, email, phone, address, city, description, status, created_at FROM partners WHERE id = ?",
+    `SELECT id, name, business_name, email, phone, staff_phone, address, city, pincode, latitude, longitude,
+            opening_time, closing_time, description, status, is_hidden, created_at
+     FROM partners WHERE id = ?`,
     [id]
   );
   if (!partner) return Response.json({ error: "Partner not found" }, { status: 404 });
 
   const listings = await query(
-    `SELECT pl.id, pl.name, pl.status, pl.price, pl.is_active, pl.created_at, c.name AS category_name
+    `SELECT pl.id, pl.name, pl.status, pl.total_capacity, pl.is_active, pl.created_at, c.name AS category_name
      FROM partner_listings pl JOIN categories c ON c.id = pl.category_id
      WHERE pl.partner_id = ? ORDER BY pl.created_at DESC`,
     [id]

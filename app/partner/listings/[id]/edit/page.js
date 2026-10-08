@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import PlansEditor, { newPlan } from "../../PlansEditor";
 
 export default function EditListing() {
   const router = useRouter();
@@ -14,7 +13,6 @@ export default function EditListing() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [form, setForm] = useState(null);
-  const [plans, setPlans] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
   const [locating, setLocating] = useState(false);
@@ -32,16 +30,8 @@ export default function EditListing() {
           address: l.address || "", city: l.city || "",
           phone: l.phone || "", openingTime: l.opening_time || "", closingTime: l.closing_time || "",
           services: l.services || "", latitude: l.latitude ?? "", longitude: l.longitude ?? "",
+          totalCapacity: l.total_capacity ?? "",
         });
-        setPlans(
-          (l.plans && l.plans.length > 0 ? l.plans : [{ period: l.price_period, price: l.price, persons: null, label: null }]).map((p) => ({
-            key: `existing-${p.id ?? Math.random()}`,
-            period: p.period,
-            price: p.price,
-            persons: p.persons ?? "",
-            label: p.label ?? "",
-          }))
-        );
         setExistingImages(l.images || []);
       } else {
         setError("Listing not found");
@@ -79,7 +69,6 @@ export default function EditListing() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      fd.append("plans", JSON.stringify(plans.map(({ period, price, persons, label }) => ({ period, price, persons: persons || null, label }))));
       fd.append("keepExistingImages", "true");
       newFiles.forEach((f) => fd.append("images", f));
 
@@ -131,7 +120,11 @@ export default function EditListing() {
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 
-          <PlansEditor plans={plans} onChange={setPlans} />
+          <div>
+            <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Total capacity (optional)</label>
+            <input type="number" min="0" placeholder="e.g. 15 spaces" value={form.totalCapacity} onChange={(e) => update("totalCapacity", e.target.value)}
+              className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+          </div>
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">City</label>

@@ -20,12 +20,19 @@ export default function PartnerRegisterPage() {
     name: "",
     businessName: "",
     phone: "",
+    staffPhone: "",
     address: "",
     city: "",
+    pincode: "",
+    latitude: "",
+    longitude: "",
+    openingTime: "",
+    closingTime: "",
     description: "",
     password: "",
     confirmPassword: "",
   });
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -35,6 +42,25 @@ export default function PartnerRegisterPage() {
 
   function updateForm(key, value) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setError("Location is not supported by this browser");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        updateForm("latitude", pos.coords.latitude.toFixed(7));
+        updateForm("longitude", pos.coords.longitude.toFixed(7));
+        setLocating(false);
+      },
+      () => {
+        setError("Could not get your location — please enter it manually");
+        setLocating(false);
+      }
+    );
   }
 
   async function handleSendOtp(e) {
@@ -140,7 +166,7 @@ export default function PartnerRegisterPage() {
         alt=""
         className="absolute inset-0 w-full h-full object-cover opacity-10"
       />
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-lg">
         <div className="flex items-center gap-2.5 justify-center mb-6">
           <div className="w-9 h-9 bg-[#83C52B] rounded-xl flex items-center justify-center">
             <span className="text-[#0B1F33] font-black text-base">S</span>
@@ -235,12 +261,33 @@ export default function PartnerRegisterPage() {
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] col-span-2" />
                 <input required placeholder="Business / Gym name" value={form.businessName} onChange={(e) => updateForm("businessName", e.target.value)}
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] col-span-2" />
-                <input required placeholder="Phone number" value={form.phone} onChange={(e) => updateForm("phone", e.target.value)}
+                <input required placeholder="Owner phone number" value={form.phone} onChange={(e) => updateForm("phone", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+                <input placeholder="Staff phone number (optional)" value={form.staffPhone} onChange={(e) => updateForm("staffPhone", e.target.value)}
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
                 <input placeholder="City" value={form.city} onChange={(e) => updateForm("city", e.target.value)}
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+                <input placeholder="PIN code" value={form.pincode} onChange={(e) => updateForm("pincode", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
                 <input placeholder="Address" value={form.address} onChange={(e) => updateForm("address", e.target.value)}
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] col-span-2" />
+
+                <div className="col-span-2 flex items-center justify-between">
+                  <span className="text-[#0B1F33]/50 text-xs font-semibold">Location coordinates (optional)</span>
+                  <button type="button" onClick={useCurrentLocation} disabled={locating} className="text-[#83C52B] text-xs font-bold hover:underline disabled:opacity-50">
+                    {locating ? "Locating…" : "📍 Use my current location"}
+                  </button>
+                </div>
+                <input type="number" step="0.0000001" min="-90" max="90" placeholder="Latitude" value={form.latitude} onChange={(e) => updateForm("latitude", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+                <input type="number" step="0.0000001" min="-180" max="180" placeholder="Longitude" value={form.longitude} onChange={(e) => updateForm("longitude", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+
+                <input placeholder="Opening time, e.g. 6:00 AM" value={form.openingTime} onChange={(e) => updateForm("openingTime", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+                <input placeholder="Closing time, e.g. 10:00 PM" value={form.closingTime} onChange={(e) => updateForm("closingTime", e.target.value)}
+                  className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+
                 <textarea placeholder="Short description" value={form.description} onChange={(e) => updateForm("description", e.target.value)} rows={2}
                   className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] col-span-2 resize-none" />
                 <input required type="password" placeholder="Password" value={form.password} onChange={(e) => updateForm("password", e.target.value)}

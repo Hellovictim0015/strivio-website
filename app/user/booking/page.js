@@ -8,11 +8,6 @@ const DEFAULT_SESSIONS = [
   { label: "Afternoon", time: "12:00 PM – 3:00 PM", emoji: "☀️" },
   { label: "Evening", time: "6:00 PM – 9:00 PM", emoji: "🌙" },
 ];
-const PERIOD_LABELS = { day: "/day", session: "/session", month: "/month", quarter: "/quarter", year: "/year" };
-
-function planTitle(p) {
-  return p.label || { day: "Daily", session: "Per Session", month: "Monthly", quarter: "Quarterly", year: "Annual" }[p.period] || p.period;
-}
 
 function sessionEmoji(label) {
   const l = label.toLowerCase();
@@ -43,14 +38,14 @@ function BookingInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const listingId = searchParams.get("listingId");
-  const initialPlanId = searchParams.get("planId");
 
   const [listing, setListing] = useState(null);
+  const [membership, setMembership] = useState(null);
+  const [membershipLoading, setMembershipLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const [selectedPlanId, setSelectedPlanId] = useState(initialPlanId ? Number(initialPlanId) : null);
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const [selectedSession, setSelectedSession] = useState("");
 
@@ -67,26 +62,22 @@ function BookingInner() {
       })
       .then((d) => {
         setListing(d.listing);
-        if (!initialPlanId && d.listing.plans?.length) {
-          setSelectedPlanId(d.listing.plans[0].id);
-        }
         const resolved = resolveSessions(d.listing);
         setSelectedSession(resolved[resolved.length - 1].label);
       })
       .catch(() => setError("This center could not be found."))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    fetch("/api/memberships/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setMembership(d.membership))
+      .finally(() => setMembershipLoading(false));
   }, [listingId]);
 
-  const selectedPlan = listing?.plans?.find((p) => p.id === selectedPlanId);
   const sessions = resolveSessions(listing);
 
   async function handleConfirm() {
     setError("");
-    if (!selectedPlan) {
-      setError("Please select a plan");
-      return;
-    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/bookings", {
@@ -94,7 +85,6 @@ function BookingInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           listingId: Number(listingId),
-          planId: selectedPlan.id,
           sessionLabel: `${selectedSession} (${sessions.find((s) => s.label === selectedSession)?.time})`,
           bookingDate: selectedDate,
         }),
@@ -112,12 +102,27 @@ function BookingInner() {
     }
   }
 
-  if (loading) return <div className="max-w-6xl mx-auto px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
+  if (loading || membershipLoading) return <div className="max-w-6xl mx-auto px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
   if (error && !listing) {
     return (
       <div className="max-w-6xl mx-auto px-8 py-16 text-center">
         <p className="text-[#0B1F33]/50 mb-4">{error}</p>
         <button onClick={() => router.push("/user/centers")} className="text-[#83C52B] font-semibold">← Back to centers</button>
+      </div>
+    );
+  }
+
+  if (!membership) {
+    return (
+      <div className="max-w-xl mx-auto px-8 py-20 text-center">
+        <div className="bg-white rounded-2xl p-10 shadow-sm border border-gray-100">
+          <span className="text-5xl mb-4 block">🎫</span>
+          <h1 className="text-[#0B1F33] font-black text-2xl mb-2">You need a membership to book</h1>
+          <p className="text-[#0B1F33]/50 mb-6">Get a Strivio membership once, then book and check in at ANY approved gym on the platform — no per-gym payment needed.</p>
+          <button onClick={() => router.push("/pricing")} className="bg-[#83C52B] text-white font-bold rounded-xl px-6 py-3 hover:bg-[#74b024] transition-colors">
+            View Membership Plans →
+          </button>
+        </div>
       </div>
     );
   }
@@ -135,27 +140,22 @@ function BookingInner() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div>
-            <h2 className="text-[#0B1F33] font-bold text-lg mb-4">Choose a Plan</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {(listing.plans || []).map((p) => (
-                <button key={p.id} onClick={() => setSelectedPlanId(p.id)}
-                  className={`text-left rounded-2xl p-5 border-2 transition-all ${selectedPlanId === p.id ? 'border-[#83C52B] bg-[#EAF5D9]' : 'border-gray-100 bg-white hover:border-[#83C52B]/30'}`}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[#0B1F33] font-bold text-sm">{planTitle(p)}</span>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${selectedPlanId === p.id ? 'border-[#83C52B] bg-[#83C52B]' : 'border-gray-300'}`}>
-                      {selectedPlanId === p.id && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
-                    </div>
-                  </div>
-                  {p.persons && <p className="text-[#0B1F33]/50 text-xs mb-2">For {p.persons} {p.persons === 1 ? 'person' : 'persons'}</p>}
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-[#0B1F33] font-black text-2xl">₹{Number(p.price).toLocaleString()}</span>
-                    <span className="text-[#0B1F33]/50 text-xs">{PERIOD_LABELS[p.period]}</span>
-                  </div>
-                </button>
-              ))}
+          <div className="bg-[#EAF5D9] rounded-2xl p-4 flex items-center gap-3">
+            <span className="text-2xl">🎫</span>
+            <div>
+              <p className="text-[#0B1F33] font-bold text-sm">{membership.plan_name} Membership Active</p>
+              <p className="text-[#0B1F33]/50 text-xs">Valid until {membership.expires_at} · No extra charge for this booking</p>
             </div>
           </div>
+
+          {listing.occupancy?.totalCapacity != null && (
+            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
+              <span className="text-[#0B1F33]/60 text-sm font-semibold">Today&apos;s Occupancy</span>
+              <span className={`text-sm font-bold ${listing.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+                {listing.occupancy.occupied} / {listing.occupancy.totalCapacity} {listing.occupancy.isFull ? '(Full)' : ''}
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
@@ -167,9 +167,6 @@ function BookingInner() {
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className="w-full px-4 py-3 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]"
               />
-              {selectedPlan?.period === "day" && (
-                <p className="text-[#0B1F33]/40 text-xs mt-2">This is a day-pass plan — pick the day you want to attend.</p>
-              )}
             </div>
 
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
@@ -202,26 +199,24 @@ function BookingInner() {
             </div>
             <div className="space-y-3 mb-5">
               {[
-                { label: "Plan", value: selectedPlan ? planTitle(selectedPlan) : "—" },
-                { label: "Persons", value: selectedPlan?.persons ? selectedPlan.persons : null },
                 { label: "Date", value: selectedDate },
                 { label: "Session", value: selectedSession },
-              ].filter((row) => row.value !== null).map((row) => (
+              ].map((row) => (
                 <div key={row.label} className="flex justify-between text-sm">
                   <span className="text-white/50">{row.label}</span>
                   <span className="text-white font-semibold">{row.value}</span>
                 </div>
               ))}
               <div className="border-t border-white/10 pt-3 flex justify-between items-center">
-                <span className="text-white/50 text-sm">Total</span>
-                <span className="text-[#83C52B] font-black text-2xl">₹{selectedPlan ? Number(selectedPlan.price).toLocaleString() : "—"}</span>
+                <span className="text-white/50 text-sm">Charge</span>
+                <span className="text-[#83C52B] font-black text-xl">Included in membership</span>
               </div>
             </div>
             {error && <p className="text-red-400 text-xs font-semibold mb-3">{error}</p>}
-            <button onClick={handleConfirm} disabled={submitting || !selectedPlan} className="w-full bg-[#83C52B] text-white font-bold rounded-xl py-3.5 text-sm hover:bg-[#74b024] transition-colors disabled:opacity-60">
-              {submitting ? "Booking…" : "Continue Booking →"}
+            <button onClick={handleConfirm} disabled={submitting} className="w-full bg-[#83C52B] text-white font-bold rounded-xl py-3.5 text-sm hover:bg-[#74b024] transition-colors disabled:opacity-60">
+              {submitting ? "Booking…" : "Confirm Booking →"}
             </button>
-            <p className="text-white/30 text-xs text-center mt-3">No hidden charges · Cancel anytime</p>
+            <p className="text-white/30 text-xs text-center mt-3">You can cancel anytime before checking in</p>
           </div>
         </div>
       </div>

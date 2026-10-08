@@ -20,9 +20,15 @@ export async function GET(request) {
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
   const events = await query(
-    `SELECT e.*, p.business_name AS partner_name, p.email AS partner_email
+    `SELECT e.*,
+            COALESCE(p.business_name, u.name, u.email) AS organizer_name,
+            COALESCE(p.email, u.email) AS organizer_email,
+            (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.status = 'confirmed') AS confirmed_count,
+            (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.status = 'pending_payment') AS pending_payment_count,
+            (SELECT COALESCE(SUM(r.amount), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status = 'confirmed') AS revenue_collected
      FROM events e
-     JOIN partners p ON p.id = e.partner_id
+     LEFT JOIN partners p ON p.id = e.partner_id AND e.creator_type = 'partner'
+     LEFT JOIN users u ON u.id = e.creator_user_id AND e.creator_type = 'user'
      ${where}
      ORDER BY e.created_at DESC`,
     params

@@ -8,6 +8,7 @@ const navItems = [
   { label: 'Explore', path: '/user/explore' },
   { label: 'Bookings', path: '/user/bookings' },
   { label: 'Events', path: '/user/events' },
+  { label: 'Membership', path: '/user/membership' },
 ];
 
 const AUTH_ROUTES = ['/user/login', '/user/verify-otp'];

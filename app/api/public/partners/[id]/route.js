@@ -9,7 +9,7 @@ export async function GET(request, { params }) {
 
   const partner = await queryOne(
     `SELECT id, business_name, name, phone, address, city, description
-     FROM partners WHERE id = ? AND status = 'active'`,
+     FROM partners WHERE id = ? AND status = 'active' AND is_hidden = 0`,
     [id]
   );
   if (!partner) {
@@ -17,7 +17,7 @@ export async function GET(request, { params }) {
   }
 
   const listings = await query(
-    `SELECT pl.id, pl.name, pl.description, pl.price, pl.price_period, pl.images,
+    `SELECT pl.id, pl.name, pl.description, pl.images,
             c.name AS category_name
      FROM partner_listings pl
      JOIN categories c ON c.id = pl.category_id

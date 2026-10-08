@@ -14,6 +14,13 @@ const STARTER_CATEGORIES = [
   { name: "Dance", description: "Dance & Zumba studios" },
 ];
 
+const STARTER_MEMBERSHIP_PLANS = [
+  { name: "Day Pass", period: "day", price: 99, description: "Try any gym for a day" },
+  { name: "Monthly", period: "month", price: 999, description: "Unlimited access to any approved gym for a month" },
+  { name: "Quarterly", period: "quarter", price: 2499, description: "3 months of unlimited access, best value" },
+  { name: "Yearly", period: "year", price: 7999, description: "A full year of unlimited access, our best deal" },
+];
+
 async function main() {
   const conn = await mysql.createConnection({
     host: process.env.DB_HOST || "127.0.0.1",
@@ -47,6 +54,17 @@ async function main() {
         [cat.name, cat.description]
       );
       console.log(`Created category: ${cat.name}`);
+    }
+  }
+
+  for (const plan of STARTER_MEMBERSHIP_PLANS) {
+    const [rows] = await conn.execute("SELECT id FROM membership_plans WHERE name = ?", [plan.name]);
+    if (rows.length === 0) {
+      await conn.execute(
+        "INSERT INTO membership_plans (name, period, price, description, status) VALUES (?, ?, ?, ?, 'active')",
+        [plan.name, plan.period, plan.price, plan.description]
+      );
+      console.log(`Created membership plan: ${plan.name}`);
     }
   }
 

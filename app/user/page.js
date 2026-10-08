@@ -143,7 +143,11 @@ export default function UserHome() {
                       <p className="text-[#0B1F33] font-bold text-base truncate">{center.name}</p>
                       <p className="text-[#0B1F33]/50 text-xs mt-0.5">{center.city || center.partner_name}</p>
                     </div>
-                    <span className="text-[#83C52B] font-bold text-sm flex-shrink-0">₹{Number(center.price).toLocaleString()}/{center.price_period}</span>
+                    {center.occupancy?.totalCapacity != null && (
+                      <span className={`text-xs font-bold flex-shrink-0 ${center.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+                        {center.occupancy.occupied}/{center.occupancy.totalCapacity}{center.occupancy.isFull ? ' Full' : ''}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-3 pt-3 border-t border-gray-100">
                     <span className="text-[#0B1F33] text-xs font-semibold group-hover:text-[#83C52B] transition-colors">View Details →</span>

@@ -95,7 +95,7 @@ export default function PublicPartnerPage() {
                       <p className="text-[#0B1F33] font-bold text-sm truncate">{l.name}</p>
                       <span className="inline-block bg-[#EAF5D9] text-[#83C52B] text-[10px] font-bold px-2.5 py-1 rounded-full mt-1">{l.category_name}</span>
                     </div>
-                    <span className="text-[#83C52B] font-bold text-sm flex-shrink-0">₹{Number(l.price).toLocaleString()}/{l.price_period}</span>
+                    <span className="bg-[#EAF5D9] text-[#83C52B] text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0">Member Access</span>
                   </div>
                 </div>
               </div>

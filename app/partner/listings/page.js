@@ -14,6 +14,7 @@ export default function PartnerListings() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+  const [occupancyDrafts, setOccupancyDrafts] = useState({});
 
   function load() {
     setLoading(true);
@@ -33,6 +34,22 @@ export default function PartnerListings() {
         method,
         headers: method === "PATCH" ? { "Content-Type": "application/json" } : undefined,
         body: method === "PATCH" ? JSON.stringify({ isActive: true }) : undefined,
+      });
+      if (res.ok) load();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function saveLocalOccupancy(listing) {
+    const value = occupancyDrafts[listing.id];
+    if (value === undefined || value === "") return;
+    setBusyId(`occ-${listing.id}`);
+    try {
+      const res = await fetch(`/api/partner/listings/${listing.id}/occupancy`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ localOccupancy: Number(value) }),
       });
       if (res.ok) load();
     } finally {
@@ -73,11 +90,34 @@ export default function PartnerListings() {
             </div>
             <div className="p-4">
               <p className="text-[#0B1F33] font-bold text-base truncate">{l.name}</p>
-              <p className="text-[#0B1F33]/50 text-xs mt-0.5">{l.category_name} · from ₹{Number(l.price).toLocaleString()}/{l.price_period} · {l.plans?.length || 0} plan(s)</p>
+              <p className="text-[#0B1F33]/50 text-xs mt-0.5">{l.category_name}</p>
               {l.status === 'REJECTED' && l.rejection_reason && (
                 <p className="text-red-400 text-xs mt-2 bg-red-50 rounded-lg px-2 py-1.5">Reason: {l.rejection_reason}</p>
               )}
-              <p className="text-[#0B1F33]/40 text-xs mt-2">{l.booking_count} booking(s)</p>
+              <p className="text-[#0B1F33]/40 text-xs mt-2">{l.booking_count} total booking(s)</p>
+
+              <div className="mt-3 bg-[#F5F7F3] rounded-xl p-3">
+                <p className="text-[#0B1F33]/50 text-[10px] font-bold uppercase tracking-wider mb-1">Today&apos;s Occupancy</p>
+                <p className="text-[#0B1F33] font-bold text-sm mb-2">
+                  {l.occupancy.occupied}{l.occupancy.totalCapacity != null ? ` / ${l.occupancy.totalCapacity}` : ''}
+                  {l.occupancy.isFull && <span className="text-red-400 ml-1">(Full)</span>}
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="number" min="0" placeholder="Walk-ins today"
+                    value={occupancyDrafts[l.id] ?? ''}
+                    onChange={(e) => setOccupancyDrafts((d) => ({ ...d, [l.id]: e.target.value }))}
+                    className="flex-1 px-2.5 py-1.5 text-xs bg-white rounded-lg border border-gray-200 focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]"
+                  />
+                  <button
+                    onClick={() => saveLocalOccupancy(l)}
+                    disabled={busyId === `occ-${l.id}`}
+                    className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#0B1F33] text-white hover:bg-[#071525] disabled:opacity-50"
+                  >
+                    Set
+                  </button>
+                </div>
+              </div>
 
               <div className="flex flex-wrap gap-2 mt-4">
                 <button onClick={() => router.push(`/partner/listings/${l.id}/edit`)} className="text-xs font-bold px-3 py-2 rounded-xl bg-[#F5F7F3] text-[#0B1F33] hover:bg-[#EAF5D9]">Edit</button>

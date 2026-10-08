@@ -10,14 +10,28 @@ export default function UserBookings() {
   const [activeTab, setActiveTab] = useState("Upcoming");
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState(null);
   const router = useRouter();
 
-  useEffect(() => {
+  function load() {
+    setLoading(true);
     fetch("/api/bookings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setBookings(d.bookings || []))
       .finally(() => setLoading(false));
-  }, []);
+  }
+
+  useEffect(load, []);
+
+  async function cancelBooking(id) {
+    setCancellingId(id);
+    try {
+      const res = await fetch(`/api/bookings/${id}/cancel`, { method: "POST" });
+      if (res.ok) load();
+    } finally {
+      setCancellingId(null);
+    }
+  }
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -100,9 +114,18 @@ export default function UserBookings() {
                     {activeTab === 'Upcoming' ? '● Upcoming' : activeTab === 'Cancelled' ? '✕ Cancelled' : '✓ Completed'}
                   </span>
                   {activeTab === 'Upcoming' && (
-                    <button onClick={() => router.push(`/user/qr?bookingId=${b.id}`)} className="bg-[#0B1F33] text-white text-xs font-bold px-4 py-2 rounded-xl">
-                      View QR
-                    </button>
+                    <>
+                      <button onClick={() => router.push(`/user/qr?bookingId=${b.id}`)} className="bg-[#0B1F33] text-white text-xs font-bold px-4 py-2 rounded-xl">
+                        View QR
+                      </button>
+                      <button
+                        onClick={() => cancelBooking(b.id)}
+                        disabled={cancellingId === b.id}
+                        className="bg-red-50 text-red-400 text-xs font-bold px-4 py-2 rounded-xl hover:bg-red-100 disabled:opacity-50"
+                      >
+                        {cancellingId === b.id ? "Cancelling…" : "Cancel"}
+                      </button>
+                    </>
                   )}
                   <span className="text-[#0B1F33]/30 text-xs font-mono">{b.booking_code}</span>
                 </div>

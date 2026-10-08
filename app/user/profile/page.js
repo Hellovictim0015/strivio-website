@@ -24,13 +24,16 @@ export default function Profile() {
       title: 'Account',
       items: [
         { icon: '👤', label: 'Personal Information', sub: identity?.email || '—' },
-        { icon: '🔔', label: 'Notifications', sub: 'Booking alerts, offers, reminders' },
+        { icon: '🕒', label: 'Recent Activity', sub: 'Bookings, check-ins and more', path: '/user/activity' },
       ],
     },
     {
       title: 'Fitness',
       items: [
-        { icon: '📅', label: 'Booking History', sub: `${bookings.length} sessions total · ${upcomingCount} upcoming` },
+        { icon: '🎫', label: 'My Membership', sub: 'View plan, QR code & history', path: '/user/membership' },
+        { icon: '📅', label: 'Booking History', sub: `${bookings.length} sessions total · ${upcomingCount} upcoming`, path: '/user/bookings' },
+        { icon: '🎉', label: 'My Events', sub: 'Create and manage events you organize', path: '/user/events/manage' },
+        { icon: '🏦', label: 'Payment Details', sub: 'Bank/UPI details shown to your event attendees', path: '/user/payment-details' },
       ],
     },
   ], [identity, bookings, upcomingCount]);
@@ -84,7 +87,7 @@ export default function Profile() {
               <h3 className="text-[#0B1F33]/40 text-xs font-bold uppercase tracking-widest mb-3">{section.title}</h3>
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-50 overflow-hidden">
                 {section.items.map((item) => (
-                  <button key={item.label} className="w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-[#F5F7F3] transition-colors group">
+                  <button key={item.label} onClick={() => item.path && router.push(item.path)} className="w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-[#F5F7F3] transition-colors group">
                     <div className="w-10 h-10 bg-[#F5F7F3] group-hover:bg-[#EAF5D9] rounded-xl flex items-center justify-center text-xl transition-colors flex-shrink-0">
                       {item.icon}
                     </div>

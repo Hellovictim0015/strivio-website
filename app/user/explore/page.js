@@ -97,7 +97,11 @@ export default function Explore() {
               <div className="p-4">
                 <div className="flex items-start justify-between">
                   <p className="text-[#0B1F33] font-bold text-sm">{c.name}</p>
-                  <span className="text-[#83C52B] font-bold text-sm">₹{Number(c.price).toLocaleString()}/{c.price_period}</span>
+                  {c.occupancy?.totalCapacity != null && (
+                    <span className={`text-xs font-bold ${c.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+                      {c.occupancy.occupied}/{c.occupancy.totalCapacity}
+                    </span>
+                  )}
                 </div>
                 <p className="text-[#0B1F33]/40 text-xs mt-2">{c.city || c.partner_name}</p>
               </div>

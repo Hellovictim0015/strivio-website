@@ -42,14 +42,17 @@ yarn-error.log*
 !/uploads/partners
 !/uploads/listings
 !/uploads/events
+!/uploads/payments
 /uploads/categories/*
 /uploads/partners/*
 /uploads/listings/*
 /uploads/events/*
+/uploads/payments/*
 !/uploads/categories/.gitkeep
 !/uploads/partners/.gitkeep
 !/uploads/listings/.gitkeep
 !/uploads/events/.gitkeep
+!/uploads/payments/.gitkeep
 
 # typescript
 *.tsbuildinfo

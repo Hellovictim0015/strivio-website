@@ -91,7 +91,7 @@ function AdminListingsInner() {
                     <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${STATUS_STYLES[l.status]}`}>{l.status}</span>
                     {!l.is_active && <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Deactivated by partner</span>}
                   </div>
-                  <p className="text-[#0B1F33]/50 text-xs mt-1">{l.category_name} · {l.city || "—"} · ₹{Number(l.price).toLocaleString()}/{l.price_period}</p>
+                  <p className="text-[#0B1F33]/50 text-xs mt-1">{l.category_name} · {l.city || "—"}{l.total_capacity != null ? ` · Capacity ${l.total_capacity}` : ""}</p>
                   <p className="text-[#0B1F33]/40 text-xs mt-1">By {l.partner_name} ({l.partner_email})</p>
                   {l.rejection_reason && <p className="text-red-400 text-xs mt-1">Rejection reason: {l.rejection_reason}</p>}
                 </div>

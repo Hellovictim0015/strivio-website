@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import PlansEditor, { newPlan } from "../PlansEditor";
 
 export default function CreateListing() {
   const router = useRouter();
@@ -12,10 +11,9 @@ export default function CreateListing() {
   const [form, setForm] = useState({
     name: "", categoryId: "", description: "",
     address: "", city: "", phone: "", openingTime: "", closingTime: "", services: "",
-    latitude: "", longitude: "",
+    latitude: "", longitude: "", totalCapacity: "",
   });
   const [locating, setLocating] = useState(false);
-  const [plans, setPlans] = useState([newPlan()]);
   const [files, setFiles] = useState([]);
 
   useEffect(() => {
@@ -52,7 +50,6 @@ export default function CreateListing() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      fd.append("plans", JSON.stringify(plans.map(({ period, price, persons, label }) => ({ period, price, persons: persons || null, label }))));
       files.forEach((f) => fd.append("images", f));
 
       const res = await fetch("/api/partner/listings", { method: "POST", body: fd });
@@ -101,7 +98,12 @@ export default function CreateListing() {
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 
-          <PlansEditor plans={plans} onChange={setPlans} />
+          <div>
+            <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Total capacity (optional)</label>
+            <input type="number" min="0" placeholder="e.g. 15 spaces" value={form.totalCapacity} onChange={(e) => update("totalCapacity", e.target.value)}
+              className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+            <p className="text-[#0B1F33]/40 text-[11px] mt-1">Once this many members are checked in today, new bookings are blocked until someone leaves.</p>
+          </div>
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">City</label>

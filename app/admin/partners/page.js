@@ -72,7 +72,7 @@ export default function AdminPartners() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
-                {['Business Name', 'Owner', 'City', 'Listings', 'Bookings', 'Revenue', 'Status', 'Action'].map((h) => (
+                {['Business Name', 'Owner', 'City', 'Listings', 'Bookings', 'Check-ins', 'Status', 'Action'].map((h) => (
                   <th key={h} className="px-5 py-3 text-left text-[10px] font-bold text-[#0B1F33]/40 uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
@@ -92,9 +92,10 @@ export default function AdminPartners() {
                   <td className="px-5 py-4 text-[#0B1F33]/70 text-sm">{p.city || "—"}</td>
                   <td className="px-5 py-4 text-[#0B1F33] font-bold text-sm">{p.listing_count}</td>
                   <td className="px-5 py-4 text-[#0B1F33] font-bold text-sm">{p.booking_count}</td>
-                  <td className="px-5 py-4 text-[#0B1F33] font-bold text-sm">₹{Number(p.revenue).toLocaleString()}</td>
+                  <td className="px-5 py-4 text-[#0B1F33] font-bold text-sm">{p.checkin_count}</td>
                   <td className="px-5 py-4">
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusStyles[p.status]}`}>{p.status}</span>
+                    {p.is_hidden ? <span className="ml-1 text-[10px] font-bold px-2 py-1 rounded-full bg-gray-100 text-gray-500">Hidden</span> : null}
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">

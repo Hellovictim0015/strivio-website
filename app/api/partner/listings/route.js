@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { getAuthFromCookieStore } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
 import { saveUploadedImages } from "@/lib/upload";
-import { parsePlans, cheapestPlan } from "@/lib/plans";
 import { parseLatLng } from "@/lib/geo";
 
 async function requirePartner() {
@@ -16,8 +15,10 @@ export async function GET() {
   if (!auth) return Response.json({ error: "Not authenticated" }, { status: 401 });
 
   const listings = await query(
-    `SELECT pl.*, c.name AS category_name,
-            (SELECT COUNT(*) FROM bookings b WHERE b.listing_id = pl.id) AS booking_count
+    `SELECT pl.*,
+            (SELECT COUNT(*) FROM bookings b WHERE b.listing_id = pl.id) AS booking_count,
+            (SELECT COUNT(*) FROM bookings b WHERE b.listing_id = pl.id AND b.booking_date = CURDATE() AND b.status IN ('confirmed','completed')) AS today_bookings,
+            c.name AS category_name
      FROM partner_listings pl
      JOIN categories c ON c.id = pl.category_id
      WHERE pl.partner_id = ?
@@ -25,22 +26,26 @@ export async function GET() {
     [auth.id]
   );
 
-  const listingIds = listings.map((l) => l.id);
-  const plans = listingIds.length
-    ? await query(
-        `SELECT * FROM listing_plans WHERE listing_id IN (${listingIds.map(() => "?").join(",")}) ORDER BY price ASC`,
-        listingIds
-      )
-    : [];
-
-  const parsed = listings.map((l) => ({
-    ...l,
-    images: Array.isArray(l.images) ? l.images : JSON.parse(l.images || "[]"),
-    plans: plans.filter((p) => p.listing_id === l.id),
-  }));
+  const today = new Date().toISOString().slice(0, 10);
+  const parsed = listings.map((l) => {
+    const localToday = l.local_occupancy_date && l.local_occupancy_date.toString().slice(0, 10) === today ? l.local_occupancy : 0;
+    return {
+      ...l,
+      images: Array.isArray(l.images) ? l.images : JSON.parse(l.images || "[]"),
+      occupancy: {
+        totalCapacity: l.total_capacity,
+        localOccupancy: localToday,
+        appBookings: l.today_bookings,
+        occupied: localToday + l.today_bookings,
+        isFull: l.total_capacity != null && localToday + l.today_bookings >= l.total_capacity,
+      },
+    };
+  });
   return Response.json({ listings: parsed });
 }
 
+// Listings no longer carry their own price — booking any approved gym only
+// requires an active platform membership (set up on the admin/pricing side).
 export async function POST(request) {
   const auth = await requirePartner();
   if (!auth) return Response.json({ error: "Not authenticated" }, { status: 401 });
@@ -55,15 +60,19 @@ export async function POST(request) {
   const openingTime = formData.get("openingTime")?.toString().trim() || null;
   const closingTime = formData.get("closingTime")?.toString().trim() || null;
   const services = formData.get("services")?.toString().trim() || null;
+  const totalCapacityRaw = formData.get("totalCapacity");
   const imageFiles = formData.getAll("images").filter((f) => typeof f === "object" && f.size > 0);
 
   if (!name || !categoryId) {
     return Response.json({ error: "Name and category are required" }, { status: 400 });
   }
 
-  const { plans, error: plansError } = parsePlans(formData.get("plans")?.toString());
-  if (plansError) {
-    return Response.json({ error: plansError }, { status: 400 });
+  let totalCapacity = null;
+  if (totalCapacityRaw !== null && totalCapacityRaw !== "") {
+    totalCapacity = Number(totalCapacityRaw);
+    if (!Number.isInteger(totalCapacity) || totalCapacity < 0) {
+      return Response.json({ error: "Total capacity must be a whole number" }, { status: 400 });
+    }
   }
 
   const { latitude, longitude, error: latLngError } = parseLatLng(formData);
@@ -88,19 +97,16 @@ export async function POST(request) {
   }
 
   const qrToken = randomUUID();
-  const cheapest = cheapestPlan(plans);
 
   const result = await query(
     `INSERT INTO partner_listings
-      (partner_id, category_id, name, description, price, price_period, address, city, phone, opening_time, closing_time, latitude, longitude, services, images, status, qr_token)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)`,
+      (partner_id, category_id, name, description, address, city, phone, opening_time, closing_time, latitude, longitude, total_capacity, services, images, status, qr_token)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)`,
     [
       auth.id,
       categoryId,
       name,
       description,
-      cheapest.price,
-      cheapest.period,
       address,
       city,
       phone,
@@ -108,22 +114,14 @@ export async function POST(request) {
       closingTime,
       latitude,
       longitude,
+      totalCapacity,
       services,
       JSON.stringify(imageUrls),
       qrToken,
     ]
   );
 
-  const listingId = result.insertId;
-  for (const p of plans) {
-    await query(
-      `INSERT INTO listing_plans (listing_id, period, price, persons, label) VALUES (?, ?, ?, ?, ?)`,
-      [listingId, p.period, p.price, p.persons, p.label]
-    );
-  }
-
-  const listing = await queryOne("SELECT * FROM partner_listings WHERE id = ?", [listingId]);
+  const listing = await queryOne("SELECT * FROM partner_listings WHERE id = ?", [result.insertId]);
   listing.images = Array.isArray(listing.images) ? listing.images : JSON.parse(listing.images || "[]");
-  listing.plans = await query("SELECT * FROM listing_plans WHERE listing_id = ? ORDER BY price ASC", [listingId]);
   return Response.json({ listing }, { status: 201 });
 }

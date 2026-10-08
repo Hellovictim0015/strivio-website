@@ -20,8 +20,14 @@ export async function POST(request) {
     name,
     businessName,
     phone,
+    staffPhone,
     address,
     city,
+    pincode,
+    latitude,
+    longitude,
+    openingTime,
+    closingTime,
     description,
     password,
   } = body || {};
@@ -48,11 +54,29 @@ export async function POST(request) {
   if (!/^[\d+\-\s()]{7,20}$/.test(phone.trim())) {
     return Response.json({ error: "Please enter a valid phone number" }, { status: 400 });
   }
+  if (staffPhone?.trim() && !/^[\d+\-\s()]{7,20}$/.test(staffPhone.trim())) {
+    return Response.json({ error: "Please enter a valid staff phone number" }, { status: 400 });
+  }
   if (!isStrongPassword(password)) {
     return Response.json(
       { error: "Password must be at least 8 characters and include a letter and a number" },
       { status: 400 }
     );
+  }
+
+  let lat = null;
+  if (latitude !== undefined && latitude !== null && latitude !== "") {
+    lat = Number(latitude);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+      return Response.json({ error: "Latitude must be between -90 and 90" }, { status: 400 });
+    }
+  }
+  let lng = null;
+  if (longitude !== undefined && longitude !== null && longitude !== "") {
+    lng = Number(longitude);
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+      return Response.json({ error: "Longitude must be between -180 and 180" }, { status: 400 });
+    }
   }
 
   const existing = await queryOne("SELECT id, password_hash FROM partners WHERE email = ?", [email]);
@@ -61,20 +85,38 @@ export async function POST(request) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
+  const values = [
+    passwordHash,
+    name.trim(),
+    businessName.trim(),
+    phone.trim(),
+    staffPhone?.trim() || null,
+    address?.trim() || null,
+    city?.trim() || null,
+    pincode?.trim() || null,
+    lat,
+    lng,
+    openingTime?.trim() || null,
+    closingTime?.trim() || null,
+    description?.trim() || null,
+  ];
   let partnerId;
 
   if (existing) {
     await query(
-      `UPDATE partners SET password_hash = ?, name = ?, business_name = ?, phone = ?, address = ?, city = ?, description = ?, email_verified_at = NOW()
+      `UPDATE partners SET
+        password_hash = ?, name = ?, business_name = ?, phone = ?, staff_phone = ?, address = ?, city = ?,
+        pincode = ?, latitude = ?, longitude = ?, opening_time = ?, closing_time = ?, description = ?, email_verified_at = NOW()
        WHERE id = ?`,
-      [passwordHash, name.trim(), businessName.trim(), phone.trim(), address?.trim() || null, city?.trim() || null, description?.trim() || null, existing.id]
+      [...values, existing.id]
     );
     partnerId = existing.id;
   } else {
     const result = await query(
-      `INSERT INTO partners (email, password_hash, name, business_name, phone, address, city, description, email_verified_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [email, passwordHash, name.trim(), businessName.trim(), phone.trim(), address?.trim() || null, city?.trim() || null, description?.trim() || null]
+      `INSERT INTO partners
+        (email, password_hash, name, business_name, phone, staff_phone, address, city, pincode, latitude, longitude, opening_time, closing_time, description, email_verified_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+      [email, ...values]
     );
     partnerId = result.insertId;
   }

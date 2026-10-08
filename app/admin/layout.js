@@ -8,6 +8,7 @@ const sideNav = [
   { label: 'Categories', path: '/admin/categories', icon: '🏷️' },
   { label: 'Listings', path: '/admin/listings', icon: '📋' },
   { label: 'Events', path: '/admin/events', icon: '🎉' },
+  { label: 'Memberships', path: '/admin/memberships', icon: '🎫' },
   { label: 'Users', path: '/admin/users', icon: '👥' },
   { label: 'Partners', path: '/admin/partners', icon: '🤝' },
   { label: 'Bookings', path: '/admin/bookings', icon: '📅' },

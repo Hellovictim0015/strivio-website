@@ -4,10 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 
 const FALLBACK_IMG = "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=500&fit=crop&auto=format";
-const PERIOD_LABELS = { day: "/day", session: "/session", month: "/month", quarter: "/quarter", year: "/year" };
-function planTitle(p) {
-  return p.label || { day: "Daily", session: "Per Session", month: "Monthly", quarter: "Quarterly", year: "Annual" }[p.period] || p.period;
-}
 
 export default function PublicListingPage() {
   const router = useRouter();
@@ -94,27 +90,21 @@ export default function PublicListingPage() {
             )}
           </div>
 
-          {listing.plans?.length > 0 && (
-            <div className="mb-6">
-              <h3 className="text-[#0B1F33] font-bold text-sm mb-3">Pricing Plans</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {listing.plans.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-gray-100 p-4">
-                    <p className="text-[#0B1F33] font-bold text-sm">{planTitle(p)}</p>
-                    {p.persons && <p className="text-[#0B1F33]/50 text-xs mt-0.5">For {p.persons} {p.persons === 1 ? 'person' : 'persons'}</p>}
-                    <p className="text-[#0B1F33] font-black text-xl mt-2">₹{Number(p.price).toLocaleString()}<span className="text-xs font-medium text-[#0B1F33]/50">{PERIOD_LABELS[p.period]}</span></p>
-                  </div>
-                ))}
-              </div>
+          {listing.occupancy?.totalCapacity != null && (
+            <div className="mb-6 bg-[#F5F7F3] rounded-xl px-4 py-3 flex items-center justify-between">
+              <span className="text-[#0B1F33]/60 text-sm font-semibold">Today&apos;s Occupancy</span>
+              <span className={`text-sm font-bold ${listing.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+                {listing.occupancy.occupied} / {listing.occupancy.totalCapacity}
+              </span>
             </div>
           )}
 
           <div className="flex items-center justify-between bg-[#0B1F33] rounded-2xl px-6 py-4">
             <div>
-              <p className="text-white/50 text-xs">Starting from</p>
-              <p className="text-white font-black text-2xl">₹{Number(listing.price).toLocaleString()}<span className="text-sm font-medium text-white/50">/{listing.price_period}</span></p>
+              <p className="text-white/50 text-xs">Access</p>
+              <p className="text-white font-black text-xl">Included with any Strivio membership</p>
             </div>
-            <button onClick={() => router.push('/user/login')} className="bg-[#83C52B] text-white font-bold px-6 py-3 rounded-xl hover:bg-[#74b024] transition-colors">
+            <button onClick={() => router.push('/user/login')} className="bg-[#83C52B] text-white font-bold px-6 py-3 rounded-xl hover:bg-[#74b024] transition-colors flex-shrink-0">
               Login to Book
             </button>
           </div>

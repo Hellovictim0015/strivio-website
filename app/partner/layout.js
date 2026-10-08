@@ -11,6 +11,7 @@ const navItems = [
   { label: 'Center', path: '/partner/center', icon: '🏢' },
   { label: 'QR Scanner', path: '/partner/scanner', icon: '📷' },
   { label: 'Payments', path: '/partner/payments', icon: '💰' },
+  { label: 'Payment Details', path: '/partner/payment-details', icon: '🏦' },
 ];
 
 const AUTH_ROUTES = ['/partner/login', '/partner/register', '/partner/verify-otp'];

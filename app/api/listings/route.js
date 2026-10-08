@@ -7,7 +7,7 @@ export async function GET(request) {
   const city = searchParams.get("city");
   const search = searchParams.get("q");
 
-  const conditions = ["pl.status = 'APPROVED'", "pl.is_active = 1", "p.status = 'active'"];
+  const conditions = ["pl.status = 'APPROVED'", "pl.is_active = 1", "p.status = 'active'", "p.is_hidden = 0"];
   const params = [];
 
   if (categoryId) {
@@ -26,6 +26,8 @@ export async function GET(request) {
   const listings = await query(
     `SELECT pl.id, pl.name, pl.description, pl.price, pl.price_period, pl.address, pl.city, pl.phone,
             pl.opening_time, pl.closing_time, pl.latitude, pl.longitude, pl.images, pl.created_at,
+            pl.total_capacity, pl.local_occupancy, pl.local_occupancy_date,
+            (SELECT COUNT(*) FROM bookings b WHERE b.listing_id = pl.id AND b.booking_date = CURDATE() AND b.status IN ('confirmed','completed')) AS today_bookings,
             c.id AS category_id, c.name AS category_name,
             p.business_name AS partner_name
      FROM partner_listings pl
@@ -36,7 +38,20 @@ export async function GET(request) {
     params
   );
 
-  const parsed = listings.map((l) => ({ ...l, images: safeParseImages(l.images) }));
+  const today = new Date().toISOString().slice(0, 10);
+  const parsed = listings.map((l) => {
+    const localToday = l.local_occupancy_date && l.local_occupancy_date.toString().slice(0, 10) === today ? l.local_occupancy : 0;
+    const occupied = localToday + l.today_bookings;
+    return {
+      ...l,
+      images: safeParseImages(l.images),
+      occupancy: {
+        totalCapacity: l.total_capacity,
+        occupied,
+        isFull: l.total_capacity != null && occupied >= l.total_capacity,
+      },
+    };
+  });
   return Response.json({ listings: parsed });
 }
 

@@ -79,12 +79,28 @@ export default function CenterManagement() {
       name: partner.name,
       businessName: partner.business_name,
       phone: partner.phone,
+      staffPhone: partner.staff_phone || "",
       address: partner.address || "",
       city: partner.city || "",
+      pincode: partner.pincode || "",
+      latitude: partner.latitude ?? "",
+      longitude: partner.longitude ?? "",
+      openingTime: partner.opening_time || "",
+      closingTime: partner.closing_time || "",
       description: partner.description || "",
     });
     setError("");
     setEditing(true);
+  }
+
+  async function toggleHidden() {
+    const res = await fetch("/api/auth/partner/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isHidden: !partner.is_hidden }),
+    });
+    const data = await res.json();
+    if (res.ok) setPartner(data.partner);
   }
 
   async function saveProfile(e) {
@@ -157,10 +173,22 @@ export default function CenterManagement() {
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <input required placeholder="Phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+              <input placeholder="Staff phone (optional)" value={form.staffPhone} onChange={(e) => setForm((f) => ({ ...f, staffPhone: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <input placeholder="City" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+              <input placeholder="PIN code" value={form.pincode} onChange={(e) => setForm((f) => ({ ...f, pincode: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <input placeholder="Address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] md:col-span-2" />
+              <input type="number" step="0.0000001" placeholder="Latitude" value={form.latitude} onChange={(e) => setForm((f) => ({ ...f, latitude: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+              <input type="number" step="0.0000001" placeholder="Longitude" value={form.longitude} onChange={(e) => setForm((f) => ({ ...f, longitude: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+              <input placeholder="Opening time" value={form.openingTime} onChange={(e) => setForm((f) => ({ ...f, openingTime: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
+              <input placeholder="Closing time" value={form.closingTime} onChange={(e) => setForm((f) => ({ ...f, closingTime: e.target.value }))}
+                className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <textarea rows={3} placeholder="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] md:col-span-2 resize-none" />
             </div>
@@ -197,6 +225,24 @@ export default function CenterManagement() {
             <p className="text-[#0B1F33]/60 text-sm">{partner.description}</p>
           </div>
         )}
+      </div>
+
+      {/* Visibility */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-5 flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h3 className="text-[#0B1F33] font-bold">Public Visibility</h3>
+          <p className="text-[#0B1F33]/40 text-xs mt-1">
+            {partner.is_hidden
+              ? "Your business is hidden — it won't appear in search, browsing, or your business QR page."
+              : "Your business and listings are visible to users browsing Strivio."}
+          </p>
+        </div>
+        <button
+          onClick={toggleHidden}
+          className={`relative w-14 h-8 rounded-full transition-colors flex-shrink-0 ${partner.is_hidden ? 'bg-gray-300' : 'bg-[#83C52B]'}`}
+        >
+          <span className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow transition-transform ${partner.is_hidden ? 'translate-x-1' : 'translate-x-7'}`} />
+        </button>
       </div>
 
       {/* Session Slots */}
@@ -254,7 +300,7 @@ export default function CenterManagement() {
                 <div key={l.id} className="flex items-center justify-between bg-[#F5F7F3] rounded-xl px-4 py-3">
                   <div className="min-w-0">
                     <p className="text-[#0B1F33] font-semibold text-sm truncate">{l.name}</p>
-                    <p className="text-[#0B1F33]/40 text-xs">{l.category_name} · from ₹{Number(l.price).toLocaleString()}/{l.price_period}</p>
+                    <p className="text-[#0B1F33]/40 text-xs">{l.category_name}{l.total_capacity != null ? ` · Capacity ${l.total_capacity}` : ''}</p>
                   </div>
                   <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0 ${STATUS_STYLES[l.status]}`}>{l.status}</span>
                 </div>

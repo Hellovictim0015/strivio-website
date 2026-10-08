@@ -4,8 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const FALLBACK_IMG = "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=500&fit=crop&auto=format";
-const tabs = ["Overview", "Plans", "Details", "Location"];
-const PERIOD_LABELS = { day: "/day", session: "/session", month: "/month", quarter: "/quarter", year: "/year" };
+const tabs = ["Overview", "Details", "Location"];
 
 function CenterDetailsInner() {
   const router = useRouter();
@@ -113,27 +112,6 @@ function CenterDetailsInner() {
               </div>
             )}
 
-            {activeTab === "Plans" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(listing.plans || []).map((p) => (
-                  <div key={p.id} className="rounded-2xl p-5 border-2 border-gray-100 bg-white hover:border-[#83C52B]/40 transition-colors">
-                    <p className="text-[#0B1F33] font-bold text-sm mb-1">{p.label || PERIOD_LABELS[p.period]?.replace('/', 'Per ').replace(/^./, (c) => c.toUpperCase()) || p.period}</p>
-                    {p.persons && <p className="text-[#0B1F33]/50 text-xs mb-2">For {p.persons} {p.persons === 1 ? 'person' : 'persons'}</p>}
-                    <div className="flex items-baseline gap-1 mb-4">
-                      <span className="text-[#0B1F33] font-black text-2xl">₹{Number(p.price).toLocaleString()}</span>
-                      <span className="text-[#0B1F33]/50 text-xs">{PERIOD_LABELS[p.period]}</span>
-                    </div>
-                    <button
-                      onClick={() => router.push(`/user/booking?listingId=${listing.id}&planId=${p.id}`)}
-                      className="w-full bg-[#83C52B] text-white font-bold rounded-xl py-2.5 text-sm hover:bg-[#74b024] transition-colors"
-                    >
-                      Book This Plan
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
             {activeTab === "Details" && (
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 {services.length === 0 ? (
@@ -167,10 +145,15 @@ function CenterDetailsInner() {
 
           <aside className="w-full md:w-80 flex-shrink-0">
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
-              <p className="text-[#0B1F33]/50 text-xs font-semibold uppercase tracking-wider mb-1">Starting from</p>
-              <p className="text-[#0B1F33] font-black text-3xl mb-5">₹{Number(listing.price).toLocaleString()}<span className="text-base font-medium text-[#0B1F33]/50">/{listing.price_period}</span></p>
-              <button onClick={() => setActiveTab("Plans")} className="w-full bg-[#83C52B] text-white font-bold rounded-2xl py-3.5 text-sm hover:bg-[#74b024] transition-colors mb-3">
-                View Plans & Book
+              <p className="text-[#0B1F33]/50 text-xs font-semibold uppercase tracking-wider mb-1">Access</p>
+              <p className="text-[#0B1F33] font-black text-xl mb-1">Included with your membership</p>
+              {listing.occupancy?.totalCapacity != null && (
+                <p className={`text-sm font-bold mb-4 ${listing.occupancy.isFull ? 'text-red-400' : 'text-[#83C52B]'}`}>
+                  {listing.occupancy.occupied} / {listing.occupancy.totalCapacity} today {listing.occupancy.isFull ? '· Full' : ''}
+                </p>
+              )}
+              <button onClick={() => router.push(`/user/booking?listingId=${listing.id}`)} className="w-full bg-[#83C52B] text-white font-bold rounded-2xl py-3.5 text-sm hover:bg-[#74b024] transition-colors mb-3 mt-2">
+                Book Now
               </button>
               {listing.phone && (
                 <a href={`tel:${listing.phone}`} className="block text-center w-full bg-[#F5F7F3] text-[#0B1F33] font-bold rounded-2xl py-3 text-sm border border-gray-100">

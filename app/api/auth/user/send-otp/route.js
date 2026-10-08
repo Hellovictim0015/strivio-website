@@ -28,7 +28,13 @@ export async function POST(request) {
     return Response.json({ error: result.error, retryAfterSeconds: result.retryAfterSeconds }, { status: 429 });
   }
 
-  await sendOtpEmail(normalizedEmail, result.otp, { purpose: "user_login" });
+  const emailResult = await sendOtpEmail(normalizedEmail, result.otp, { purpose: "user_login" });
+  if (emailResult.error) {
+    return Response.json(
+      { error: "Could not send the OTP email right now. Please try again in a moment." },
+      { status: 502 }
+    );
+  }
 
   return Response.json({ message: "OTP sent to your email" });
 }

@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { getAuthFromCookieStore } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
 import { saveUploadedImages } from "@/lib/upload";
-import { parsePlans, cheapestPlan } from "@/lib/plans";
 import { parseLatLng } from "@/lib/geo";
 
 async function requirePartner() {
@@ -14,7 +13,6 @@ async function loadOwnListing(id, partnerId) {
   const listing = await queryOne("SELECT * FROM partner_listings WHERE id = ?", [id]);
   if (!listing || listing.partner_id !== partnerId) return null;
   listing.images = Array.isArray(listing.images) ? listing.images : JSON.parse(listing.images || "[]");
-  listing.plans = await query("SELECT * FROM listing_plans WHERE listing_id = ? ORDER BY price ASC", [id]);
   return listing;
 }
 
@@ -51,9 +49,13 @@ export async function PUT(request, { params }) {
   const newImageFiles = formData.getAll("images").filter((f) => typeof f === "object" && f.size > 0);
   const keepExisting = formData.get("keepExistingImages") !== "false";
 
-  const { plans, error: plansError } = parsePlans(formData.get("plans")?.toString());
-  if (plansError) {
-    return Response.json({ error: plansError }, { status: 400 });
+  let totalCapacity = listing.total_capacity;
+  const totalCapacityRaw = formData.get("totalCapacity");
+  if (totalCapacityRaw !== null) {
+    totalCapacity = totalCapacityRaw === "" ? null : Number(totalCapacityRaw);
+    if (totalCapacity !== null && (!Number.isInteger(totalCapacity) || totalCapacity < 0)) {
+      return Response.json({ error: "Total capacity must be a whole number" }, { status: 400 });
+    }
   }
 
   const { latitude, longitude, error: latLngError } = parseLatLng(formData);
@@ -77,25 +79,13 @@ export async function PUT(request, { params }) {
     return Response.json({ error: "At least one listing image is required" }, { status: 400 });
   }
 
-  const cheapest = cheapestPlan(plans);
-
   await query(
     `UPDATE partner_listings SET
-      name = ?, description = ?, category_id = ?, price = ?, price_period = ?, address = ?, city = ?,
-      phone = ?, opening_time = ?, closing_time = ?, latitude = ?, longitude = ?, services = ?, images = ?, status = 'PENDING', rejection_reason = NULL
+      name = ?, description = ?, category_id = ?, address = ?, city = ?,
+      phone = ?, opening_time = ?, closing_time = ?, latitude = ?, longitude = ?, total_capacity = ?, services = ?, images = ?, status = 'PENDING', rejection_reason = NULL
      WHERE id = ?`,
-    [name, description, categoryId, cheapest.price, cheapest.period, address, city, phone, openingTime, closingTime, latitude, longitude, services, JSON.stringify(images), id]
+    [name, description, categoryId, address, city, phone, openingTime, closingTime, latitude, longitude, totalCapacity, services, JSON.stringify(images), id]
   );
-
-  // Wholesale-replace plans; any bookings referencing an old plan keep their
-  // historical plan_name/amount/persons snapshot and just lose the plan_id link (ON DELETE SET NULL).
-  await query("DELETE FROM listing_plans WHERE listing_id = ?", [id]);
-  for (const p of plans) {
-    await query(
-      `INSERT INTO listing_plans (listing_id, period, price, persons, label) VALUES (?, ?, ?, ?, ?)`,
-      [id, p.period, p.price, p.persons, p.label]
-    );
-  }
 
   const updated = await loadOwnListing(id, auth.id);
   return Response.json({ listing: updated });
