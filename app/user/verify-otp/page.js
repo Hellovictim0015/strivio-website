@@ -39,7 +39,10 @@ function VerifyOtpForm() {
         setError(data.error || "Invalid OTP");
         return;
       }
-      router.push("/user");
+      const next = searchParams.get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/user";
+      // First-time users fill in their details before anything else.
+      router.push(data.profileComplete ? safeNext : `/user/onboarding?next=${encodeURIComponent(safeNext)}`);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -84,7 +87,7 @@ function VerifyOtpForm() {
           <div className="w-9 h-9 bg-[#83C52B] rounded-xl flex items-center justify-center">
             <span className="text-[#0B1F33] font-black text-base">S</span>
           </div>
-          <span className="text-white font-black text-xl tracking-wide">STRIVIO</span>
+          <span className="text-white font-black text-xl tracking-wide">STRIVEO</span>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm p-8">

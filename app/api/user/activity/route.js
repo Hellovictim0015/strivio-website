@@ -3,7 +3,7 @@ import { getAuthFromCookieStore } from "@/lib/auth";
 import { query } from "@/lib/db";
 
 // A unified recent-activity feed: bookings, event registrations, and membership
-// purchases, merged and sorted by time — "what have I done on Strivio lately".
+// purchases, merged and sorted by time — "what have I done on Striveo lately".
 export async function GET() {
   const cookieStore = await cookies();
   const auth = await getAuthFromCookieStore(cookieStore, "user");

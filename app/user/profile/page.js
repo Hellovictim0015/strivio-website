@@ -8,6 +8,7 @@ export default function Profile() {
   const router = useRouter();
   const { identity, logout } = useSession('user');
   const [bookings, setBookings] = useState([]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetch("/api/bookings", { cache: "no-store" })
@@ -23,7 +24,7 @@ export default function Profile() {
     {
       title: 'Account',
       items: [
-        { icon: '👤', label: 'Personal Information', sub: identity?.email || '—' },
+        { icon: '👤', label: 'Personal Information', sub: [identity?.email, identity?.phone].filter(Boolean).join(' · ') || '—', path: '/user/onboarding?next=/user/profile' },
         { icon: '🕒', label: 'Recent Activity', sub: 'Bookings, check-ins and more', path: '/user/activity' },
       ],
     },
@@ -32,6 +33,7 @@ export default function Profile() {
       items: [
         { icon: '🎫', label: 'My Membership', sub: 'View plan, QR code & history', path: '/user/membership' },
         { icon: '📅', label: 'Booking History', sub: `${bookings.length} sessions total · ${upcomingCount} upcoming`, path: '/user/bookings' },
+        { icon: '🤝', label: 'Match Lobby', sub: 'Find players for badminton, turf and more', path: '/user/lobby' },
         { icon: '🎉', label: 'My Events', sub: 'Create and manage events you organize', path: '/user/events/manage' },
         { icon: '🏦', label: 'Payment Details', sub: 'Bank/UPI details shown to your event attendees', path: '/user/payment-details' },
       ],
@@ -42,8 +44,8 @@ export default function Profile() {
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-10">
-      <div className="grid grid-cols-3 gap-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         {/* Left: Profile Card */}
         <div className="space-y-4">
           {/* Avatar + Info */}
@@ -52,6 +54,27 @@ export default function Profile() {
             <h2 className="text-white font-black text-xl">{displayName}</h2>
             <p className="text-white/40 text-xs mt-1">{identity?.email}</p>
           </div>
+
+          {/* Referral code */}
+          {identity?.referral_code && (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+              <p className="text-[#0B1F33]/40 text-xs font-bold uppercase tracking-widest mb-2">Your referral code</p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#0B1F33] font-black text-xl tracking-widest">{identity.referral_code}</span>
+                <button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(identity.referral_code);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  }}
+                  className="text-[#83C52B] text-xs font-bold"
+                >
+                  {copied ? 'Copied ✓' : 'Copy'}
+                </button>
+              </div>
+              <p className="text-[#0B1F33]/40 text-xs mt-2">Friends get 10% off their first membership when they enter this code at checkout.</p>
+            </div>
+          )}
 
           {/* Stats */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">
@@ -76,7 +99,7 @@ export default function Profile() {
         </div>
 
         {/* Right: Menu */}
-        <div className="col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6">
           <div>
             <h1 className="text-[#0B1F33] font-black text-3xl">My Profile</h1>
             <p className="text-[#0B1F33]/50 text-sm mt-1">Manage your account, memberships and preferences</p>

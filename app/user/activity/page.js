@@ -25,13 +25,13 @@ export default function UserActivity() {
   }, []);
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-10">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-10">
       <button onClick={() => router.push('/user/profile')} className="flex items-center gap-2 text-[#0B1F33]/50 hover:text-[#0B1F33] text-sm font-medium mb-6">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>
         Back to Profile
       </button>
       <h1 className="text-[#0B1F33] font-black text-2xl mb-1">Recent Activity</h1>
-      <p className="text-[#0B1F33]/50 text-sm mb-8">Everything you&apos;ve done on Strivio recently</p>
+      <p className="text-[#0B1F33]/50 text-sm mb-8">Everything you&apos;ve done on Striveo recently</p>
 
       {!loading && activity.length === 0 && (
         <div className="bg-white rounded-2xl p-10 text-center border border-gray-100">

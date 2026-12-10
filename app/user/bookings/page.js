@@ -45,7 +45,7 @@ export default function UserBookings() {
   const data = grouped[activeTab] || [];
 
   return (
-    <div className="max-w-5xl mx-auto px-8 py-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
           <h1 className="text-[#0B1F33] font-black text-3xl">My Bookings</h1>

@@ -1,5 +1,7 @@
 "use client";
 
+import { formatTime12 } from "@/lib/time";
+
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 
@@ -41,7 +43,7 @@ export default function AdminPartnerDetail() {
             <p className="text-[#0B1F33]/50 text-sm mt-1">{partner.name} · {partner.email} · {partner.phone}{partner.staff_phone ? ` (staff: ${partner.staff_phone})` : ""}</p>
             <p className="text-[#0B1F33]/40 text-sm mt-1">{[partner.address, partner.city, partner.pincode].filter(Boolean).join(", ") || "No address"}</p>
             {(partner.opening_time || partner.closing_time) && (
-              <p className="text-[#0B1F33]/40 text-sm mt-1">Hours: {partner.opening_time || "—"} – {partner.closing_time || "—"}</p>
+              <p className="text-[#0B1F33]/40 text-sm mt-1">Hours: {partner.opening_time ? formatTime12(partner.opening_time) : "—"} – {partner.closing_time ? formatTime12(partner.closing_time) : "—"}</p>
             )}
           </div>
           <div className="flex flex-col items-end gap-2">

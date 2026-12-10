@@ -4,6 +4,8 @@ import { getAuthFromCookieStore } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
 import { saveUploadedImages } from "@/lib/upload";
 import { parseLatLng } from "@/lib/geo";
+import { normalizeTime } from "@/lib/time";
+import { findPartnerTooClose, tooCloseMessage } from "@/lib/proximity";
 
 async function requirePartner() {
   const cookieStore = await cookies();
@@ -57,14 +59,19 @@ export async function POST(request) {
   const address = formData.get("address")?.toString().trim() || null;
   const city = formData.get("city")?.toString().trim() || null;
   const phone = formData.get("phone")?.toString().trim() || null;
-  const openingTime = formData.get("openingTime")?.toString().trim() || null;
-  const closingTime = formData.get("closingTime")?.toString().trim() || null;
+  const openingRaw = formData.get("openingTime")?.toString().trim() || null;
+  const openingTime = normalizeTime(openingRaw);
+  const closingRaw = formData.get("closingTime")?.toString().trim() || null;
+  const closingTime = normalizeTime(closingRaw);
   const services = formData.get("services")?.toString().trim() || null;
   const totalCapacityRaw = formData.get("totalCapacity");
   const imageFiles = formData.getAll("images").filter((f) => typeof f === "object" && f.size > 0);
 
   if (!name || !categoryId) {
     return Response.json({ error: "Name and category are required" }, { status: 400 });
+  }
+  if ((openingRaw && !openingTime) || (closingRaw && !closingTime)) {
+    return Response.json({ error: "Please select valid opening and closing times" }, { status: 400 });
   }
 
   let totalCapacity = null;
@@ -78,6 +85,11 @@ export async function POST(request) {
   const { latitude, longitude, error: latLngError } = parseLatLng(formData);
   if (latLngError) {
     return Response.json({ error: latLngError }, { status: 400 });
+  }
+
+  const tooClose = await findPartnerTooClose(latitude, longitude, auth.id);
+  if (tooClose) {
+    return Response.json({ error: tooCloseMessage(tooClose) }, { status: 409 });
   }
 
   const category = await queryOne("SELECT id FROM categories WHERE id = ? AND status = 'active'", [categoryId]);

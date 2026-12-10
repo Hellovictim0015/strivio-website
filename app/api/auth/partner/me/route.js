@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { getAuthFromCookieStore } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
+import { normalizeTime } from "@/lib/time";
+import { findPartnerTooClose, tooCloseMessage } from "@/lib/proximity";
 
 const PARTNER_COLUMNS =
   "id, email, name, business_name, phone, staff_phone, address, city, pincode, latitude, longitude, opening_time, closing_time, description, status, is_hidden, created_at";
@@ -43,8 +45,16 @@ export async function PATCH(request) {
   const city = body.city !== undefined ? body.city?.toString().trim() || null : partner.city;
   const pincode = body.pincode !== undefined ? body.pincode?.toString().trim() || null : partner.pincode;
   const description = body.description !== undefined ? body.description?.toString().trim() || null : partner.description;
-  const openingTime = body.openingTime !== undefined ? body.openingTime?.toString().trim() || null : partner.opening_time;
-  const closingTime = body.closingTime !== undefined ? body.closingTime?.toString().trim() || null : partner.closing_time;
+  let openingTime = partner.opening_time;
+  let closingTime = partner.closing_time;
+  if (body.openingTime !== undefined && body.openingTime !== "") {
+    openingTime = normalizeTime(body.openingTime);
+    if (!openingTime) return Response.json({ error: "Please select a valid opening time" }, { status: 400 });
+  }
+  if (body.closingTime !== undefined && body.closingTime !== "") {
+    closingTime = normalizeTime(body.closingTime);
+    if (!closingTime) return Response.json({ error: "Please select a valid closing time" }, { status: 400 });
+  }
   const isHidden = body.isHidden !== undefined ? (body.isHidden ? 1 : 0) : partner.is_hidden;
 
   let latitude = partner.latitude;
@@ -64,6 +74,10 @@ export async function PATCH(request) {
 
   if (!name || !businessName || !phone) {
     return Response.json({ error: "Name, business name and phone are required" }, { status: 400 });
+  }
+  if (latitude != null && longitude != null && (Number(latitude) !== Number(partner.latitude) || Number(longitude) !== Number(partner.longitude))) {
+    const tooClose = await findPartnerTooClose(latitude, longitude, auth.id);
+    if (tooClose) return Response.json({ error: tooCloseMessage(tooClose) }, { status: 409 });
   }
   if (!/^[\d+\-\s()]{7,20}$/.test(phone)) {
     return Response.json({ error: "Please enter a valid phone number" }, { status: 400 });

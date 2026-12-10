@@ -32,7 +32,7 @@ export default function PublicPartnerPage() {
       <div className="min-h-screen bg-[#F5F7F3] flex items-center justify-center px-6">
         <div className="text-center">
           <p className="text-[#0B1F33]/50 mb-4">{error || "Business not found."}</p>
-          <button onClick={() => router.push('/')} className="text-[#83C52B] font-semibold">← Back to STRIVIO</button>
+          <button onClick={() => router.push('/')} className="text-[#83C52B] font-semibold">← Back to STRIVEO</button>
         </div>
       </div>
     );
@@ -47,7 +47,7 @@ export default function PublicPartnerPage() {
           <div className="w-8 h-8 bg-[#83C52B] rounded-lg flex items-center justify-center">
             <span className="text-[#0B1F33] font-black text-sm">S</span>
           </div>
-          <span className="text-white font-black text-xl tracking-wide">STRIVIO</span>
+          <span className="text-white font-black text-xl tracking-wide">STRIVEO</span>
         </button>
         <button onClick={() => router.push('/user/login')} className="bg-[#83C52B] text-white text-sm font-bold px-4 py-2 rounded-xl hover:bg-[#74b024] transition-colors">
           Login to Book

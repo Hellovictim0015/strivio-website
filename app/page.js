@@ -21,7 +21,7 @@ export default function Landing() {
             <span className="text-[#0B1F33] font-black text-lg">S</span>
           </div>
           <div>
-            <span className="text-white font-black text-2xl tracking-wide">STRIVIO</span>
+            <span className="text-white font-black text-2xl tracking-wide">STRIVEO</span>
           </div>
         </div>
         <div className="flex items-center gap-3 text-white/50 text-sm">
@@ -39,7 +39,7 @@ export default function Landing() {
             <span className="text-[#83C52B]">Move.</span>
           </h1>
           <p className="text-white/50 text-lg mb-12 max-w-xl mx-auto leading-relaxed">
-            STRIVIO connects users with nearby gyms, sports academies, yoga studios and fitness centers. A complete platform for users, partners and administrators.
+            STRIVEO connects users with nearby gyms, sports academies, yoga studios and fitness centers. A complete platform for users, partners and administrators.
           </p>
 
           {/* Mode Cards */}
@@ -96,7 +96,7 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="relative z-10 px-16 py-8 flex items-center justify-between border-t border-white/10">
-        <p className="text-white/30 text-sm">© 2026 STRIVIO · Built with Figma Make</p>
+        <p className="text-white/30 text-sm">© 2026 STRIVEO · Built with Figma Make</p>
         <div className="flex items-center gap-6 text-white/30 text-sm">
           <span>Navy · Lime Green · White</span>
           <span>|</span>

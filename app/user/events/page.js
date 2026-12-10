@@ -106,7 +106,7 @@ export default function Events() {
 
   if (!loading && events.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-8 py-20 text-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-20 text-center">
         <h1 className="text-[#0B1F33] font-black text-2xl mb-2">No upcoming events</h1>
         <p className="text-[#0B1F33]/50">Check back soon — no events have been published yet.</p>
       </div>
@@ -164,7 +164,7 @@ export default function Events() {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-8 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-[#0B1F33] font-black text-2xl">Upcoming Events</h2>

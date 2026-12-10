@@ -28,7 +28,7 @@ export default function Explore() {
   }, [selected, search]);
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
           <h1 className="text-[#0B1F33] font-black text-3xl">Explore</h1>

@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeTime } from "@/lib/time";
+
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 
@@ -28,7 +30,7 @@ export default function EditListing() {
         setForm({
           name: l.name, categoryId: String(l.category_id), description: l.description || "",
           address: l.address || "", city: l.city || "",
-          phone: l.phone || "", openingTime: l.opening_time || "", closingTime: l.closing_time || "",
+          phone: l.phone || "", openingTime: normalizeTime(l.opening_time) || "", closingTime: normalizeTime(l.closing_time) || "",
           services: l.services || "", latitude: l.latitude ?? "", longitude: l.longitude ?? "",
           totalCapacity: l.total_capacity ?? "",
         });
@@ -155,13 +157,13 @@ export default function EditListing() {
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Opening time</label>
-            <input value={form.openingTime} onChange={(e) => update("openingTime", e.target.value)}
+            <input type="time" value={form.openingTime} onChange={(e) => update("openingTime", e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Closing time</label>
-            <input value={form.closingTime} onChange={(e) => update("closingTime", e.target.value)}
+            <input type="time" value={form.closingTime} onChange={(e) => update("closingTime", e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 

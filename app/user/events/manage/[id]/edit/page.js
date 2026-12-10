@@ -23,11 +23,11 @@ export default function EditMyEvent() {
       .finally(() => setInitialLoading(false));
   }, [id]);
 
-  if (initialLoading) return <p className="text-[#0B1F33]/50 text-sm max-w-3xl mx-auto px-8 py-10">Loading…</p>;
-  if (!event) return <p className="text-red-500 text-sm max-w-3xl mx-auto px-8 py-10">{error || "Event not found"}</p>;
+  if (initialLoading) return <p className="text-[#0B1F33]/50 text-sm max-w-3xl mx-auto px-4 sm:px-8 py-10">Loading…</p>;
+  if (!event) return <p className="text-red-500 text-sm max-w-3xl mx-auto px-4 sm:px-8 py-10">{error || "Event not found"}</p>;
 
   return (
-    <div className="max-w-3xl mx-auto px-8 py-10">
+    <div className="max-w-3xl mx-auto px-4 sm:px-8 py-10">
       <button onClick={() => router.push('/user/events/manage')} className="flex items-center gap-2 text-[#0B1F33]/50 hover:text-[#0B1F33] text-sm font-medium mb-6">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>
         Back to My Events

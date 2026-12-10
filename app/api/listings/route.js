@@ -28,6 +28,8 @@ export async function GET(request) {
             pl.opening_time, pl.closing_time, pl.latitude, pl.longitude, pl.images, pl.created_at,
             pl.total_capacity, pl.local_occupancy, pl.local_occupancy_date,
             (SELECT COUNT(*) FROM bookings b WHERE b.listing_id = pl.id AND b.booking_date = CURDATE() AND b.status IN ('confirmed','completed')) AS today_bookings,
+            (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.listing_id = pl.id AND r.target = 'gym') AS avg_rating,
+            (SELECT COUNT(*) FROM reviews r WHERE r.listing_id = pl.id AND r.target = 'gym') AS review_count,
             c.id AS category_id, c.name AS category_name,
             p.business_name AS partner_name
      FROM partner_listings pl

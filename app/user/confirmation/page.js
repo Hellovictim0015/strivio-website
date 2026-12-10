@@ -27,10 +27,10 @@ function ConfirmationInner() {
       .finally(() => setLoading(false));
   }, [bookingId]);
 
-  if (loading) return <div className="max-w-2xl mx-auto px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
+  if (loading) return <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
   if (error || !booking) {
     return (
-      <div className="max-w-2xl mx-auto px-8 py-16 text-center">
+      <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center">
         <p className="text-[#0B1F33]/50 mb-4">{error || "Booking not found."}</p>
         <button onClick={() => router.push("/user/bookings")} className="text-[#83C52B] font-semibold">← View your bookings</button>
       </div>
@@ -38,7 +38,7 @@ function ConfirmationInner() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-8 py-16 text-center">
+    <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center">
       <div className="w-24 h-24 bg-[#EAF5D9] rounded-full flex items-center justify-center mx-auto mb-6">
         <div className="w-16 h-16 bg-[#83C52B] rounded-full flex items-center justify-center">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -50,7 +50,7 @@ function ConfirmationInner() {
       <p className="text-[#0B1F33]/50 mb-10">Your fitness session has been successfully booked. Get ready to move!</p>
 
       <div className="bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100 text-left mb-6">
-        <div className="bg-[#0B1F33] px-8 py-6 flex items-center justify-between">
+        <div className="bg-[#0B1F33] px-4 sm:px-8 py-6 flex items-center justify-between">
           <div>
             <p className="text-[#83C52B] text-xs font-semibold uppercase tracking-wider mb-1">Booking Confirmed</p>
             <p className="text-white font-black text-2xl">{booking.listing_name}</p>
@@ -61,7 +61,7 @@ function ConfirmationInner() {
             <span className="bg-[#83C52B] text-white font-black text-lg px-4 py-1.5 rounded-xl">{booking.booking_code}</span>
           </div>
         </div>
-        <div className="px-8 py-6 grid grid-cols-2 gap-4">
+        <div className="px-4 sm:px-8 py-6 grid grid-cols-2 gap-4">
           {[
             { label: "Membership Plan", value: booking.plan_name },
             { label: "Persons", value: booking.persons ? `${booking.persons}` : null },

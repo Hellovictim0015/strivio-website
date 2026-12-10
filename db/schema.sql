@@ -14,6 +14,15 @@ CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(191) NOT NULL UNIQUE,
   name VARCHAR(191) NULL,
+  phone VARCHAR(20) NULL,
+  gender VARCHAR(20) NULL,
+  dob DATE NULL,
+  city VARCHAR(120) NULL,
+  pincode VARCHAR(10) NULL,
+  fitness_goal VARCHAR(120) NULL,
+  referral_code VARCHAR(12) NULL UNIQUE,
+  referred_by INT NULL,
+  profile_completed_at DATETIME NULL,
   status ENUM('active','blocked') NOT NULL DEFAULT 'active',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -135,7 +144,7 @@ CREATE TABLE IF NOT EXISTS listing_plans (
 CREATE TABLE IF NOT EXISTS membership_plans (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
-  period ENUM('day','month','quarter','year') NOT NULL,
+  period ENUM('day','month','quarter','half_year','year') NOT NULL,
   price DECIMAL(10,2) NOT NULL,
   description VARCHAR(500) NULL,
   status ENUM('active','inactive') NOT NULL DEFAULT 'active',
@@ -151,8 +160,11 @@ CREATE TABLE IF NOT EXISTS user_memberships (
   user_id INT NOT NULL,
   membership_plan_id INT NULL,
   plan_name VARCHAR(120) NOT NULL,
-  period ENUM('day','month','quarter','year') NOT NULL,
+  period ENUM('day','month','quarter','half_year','year') NOT NULL,
   price DECIMAL(10,2) NOT NULL,
+  original_price DECIMAL(10,2) NULL,
+  discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  coupon_code VARCHAR(30) NULL,
   starts_at DATE NOT NULL,
   expires_at DATE NOT NULL,
   status ENUM('active','expired','cancelled') NOT NULL DEFAULT 'active',
@@ -269,4 +281,86 @@ CREATE TABLE IF NOT EXISTS payment_profiles (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uniq_payment_owner (owner_type, owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Admin-created discount codes applied at membership checkout.
+CREATE TABLE IF NOT EXISTS coupons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(30) NOT NULL UNIQUE,
+  description VARCHAR(255) NULL,
+  discount_type ENUM('percent','flat') NOT NULL DEFAULT 'percent',
+  discount_value DECIMAL(10,2) NOT NULL,
+  max_uses INT NULL,
+  used_count INT NOT NULL DEFAULT 0,
+  expires_at DATE NULL,
+  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Admin-managed discount banner: a % off every membership plan, shown on the pricing page.
+CREATE TABLE IF NOT EXISTS promotions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  subtitle VARCHAR(255) NULL,
+  discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+  starts_at DATE NULL,
+  ends_at DATE NULL,
+  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One row per user who bought their first membership using someone's referral code.
+CREATE TABLE IF NOT EXISTS referrals (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  referrer_user_id INT NOT NULL,
+  referred_user_id INT NOT NULL UNIQUE,
+  membership_id INT NULL,
+  discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_referrals_referrer (referrer_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ratings & reviews: a user can rate a gym (listing) and its owner (partner) separately.
+CREATE TABLE IF NOT EXISTS reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  listing_id INT NOT NULL,
+  partner_id INT NOT NULL,
+  target ENUM('gym','owner') NOT NULL,
+  rating TINYINT NOT NULL,
+  comment VARCHAR(1000) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_review (user_id, listing_id, target),
+  INDEX idx_reviews_listing (listing_id),
+  INDEX idx_reviews_partner (partner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Match-making lobbies (e.g. badminton, turf): a user posts a game and others join.
+CREATE TABLE IF NOT EXISTS lobbies (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  creator_user_id INT NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  sport VARCHAR(80) NOT NULL,
+  venue_type ENUM('gym','non_gym') NOT NULL DEFAULT 'non_gym',
+  listing_id INT NULL,
+  location VARCHAR(255) NULL,
+  latitude DECIMAL(10,7) NULL,
+  longitude DECIMAL(10,7) NULL,
+  play_time DATETIME NOT NULL,
+  players_needed INT NOT NULL,
+  description VARCHAR(500) NULL,
+  status ENUM('open','full','closed') NOT NULL DEFAULT 'open',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_lobbies_time (play_time),
+  INDEX idx_lobbies_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS lobby_players (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  lobby_id INT NOT NULL,
+  user_id INT NOT NULL,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_lobby_user (lobby_id, user_id),
+  CONSTRAINT fk_lobby_players_lobby FOREIGN KEY (lobby_id) REFERENCES lobbies(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

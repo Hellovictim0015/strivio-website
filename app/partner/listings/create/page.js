@@ -134,13 +134,13 @@ export default function CreateListing() {
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Opening time</label>
-            <input placeholder="6:00 AM" value={form.openingTime} onChange={(e) => update("openingTime", e.target.value)}
+            <input type="time" value={form.openingTime} onChange={(e) => update("openingTime", e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 
           <div>
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Closing time</label>
-            <input placeholder="10:00 PM" value={form.closingTime} onChange={(e) => update("closingTime", e.target.value)}
+            <input type="time" value={form.closingTime} onChange={(e) => update("closingTime", e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
           </div>
 

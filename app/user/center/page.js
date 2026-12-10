@@ -1,5 +1,9 @@
 "use client";
 
+import Reviews from "@/components/Reviews";
+
+import { formatTime12 } from "@/lib/time";
+
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -32,10 +36,10 @@ function CenterDetailsInner() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="max-w-7xl mx-auto px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
+  if (loading) return <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
   if (error || !listing) {
     return (
-      <div className="max-w-7xl mx-auto px-8 py-16 text-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 text-center">
         <p className="text-[#0B1F33]/50 mb-4">{error || "Center not found."}</p>
         <button onClick={() => router.push("/user/centers")} className="text-[#83C52B] font-semibold">← Back to centers</button>
       </div>
@@ -62,7 +66,7 @@ function CenterDetailsInner() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
         <div className="flex flex-col md:flex-row gap-8">
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between mb-6">
@@ -81,7 +85,7 @@ function CenterDetailsInner() {
                   {(listing.opening_time || listing.closing_time) && (
                     <span className="flex items-center gap-1">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#83C52B" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      {listing.opening_time || "—"} – {listing.closing_time || "—"}
+                      {listing.opening_time ? formatTime12(listing.opening_time) : "—"} – {listing.closing_time ? formatTime12(listing.closing_time) : "—"}
                     </span>
                   )}
                 </div>
@@ -164,6 +168,7 @@ function CenterDetailsInner() {
           </aside>
         </div>
       </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-10"><Reviews listingId={listing.id} /></div>
     </div>
   );
 }

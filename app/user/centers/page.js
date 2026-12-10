@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { distanceKm } from "@/lib/geo";
+import { useUserLocation } from "@/components/LocationProvider";
 
 const NEARBY_RADIUS_KM = 2.5;
 
@@ -54,8 +55,8 @@ function CenterListingInner() {
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [sort, setSort] = useState("recommended");
   const [loading, setLoading] = useState(true);
-  const [userLocation, setUserLocation] = useState(null);
-  const [locationDenied, setLocationDenied] = useState(false);
+  const { location: userLocation, status: locationStatus, refresh: requestLocation } = useUserLocation();
+  const locationDenied = locationStatus === "denied" || locationStatus === "unsupported" || locationStatus === "error";
 
   useEffect(() => {
     fetch("/api/categories", { cache: "no-store" })
@@ -72,21 +73,6 @@ function CenterListingInner() {
       .then((d) => setListings(d.listings || []))
       .finally(() => setLoading(false));
   }, [activeCategory]);
-
-  function requestLocation() {
-    if (!navigator.geolocation) {
-      setLocationDenied(true);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => setLocationDenied(true)
-    );
-  }
-
-  useEffect(() => {
-    requestLocation();
-  }, []);
 
   const sortedListings = useMemo(() => {
     return [...listings].sort((a, b) => {
@@ -110,7 +96,7 @@ function CenterListingInner() {
   const others = hasDistances ? withDistance.filter((c) => !(c.distance != null && c.distance <= NEARBY_RADIUS_KM)) : withDistance;
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>

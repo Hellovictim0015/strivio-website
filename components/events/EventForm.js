@@ -81,10 +81,6 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    if (!initialEvent && !file) {
-      setError("Please add an event image");
-      return;
-    }
     setLoading(true);
     try {
       const fd = new FormData();
@@ -108,26 +104,26 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2">
-          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Event name</label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-2">
+          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Event name *</label>
           <input required value={form.name} onChange={(e) => update("name", e.target.value)}
             className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
         </div>
 
         <div>
-          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Price per person (₹) — 0 for free</label>
-          <input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => update("price", e.target.value)}
+          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Price per person (₹) — leave empty for free</label>
+          <input type="number" min="0" step="0.01" value={form.price} onChange={(e) => update("price", e.target.value)}
             className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
         </div>
 
         <div>
-          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Event date & time</label>
+          <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Event date & time *</label>
           <input required type="datetime-local" value={form.eventTime} onChange={(e) => update("eventTime", e.target.value)}
             className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
         </div>
 
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Who can see this event?</label>
           <div className="flex gap-3">
             <button type="button" onClick={() => update("visibility", "public")}
@@ -149,7 +145,7 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
           )}
         </div>
 
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Capacity</label>
           <div className="flex gap-3 mb-3">
             <button type="button" onClick={() => update("capacityType", "limited")}
@@ -170,7 +166,7 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
           )}
         </div>
 
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Location / Address</label>
           <input placeholder="e.g. Cubbon Park, Bengaluru" value={form.location} onChange={(e) => update("location", e.target.value)}
             className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
@@ -193,14 +189,14 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
         <input type="number" step="0.0000001" min="-180" max="180" placeholder="Longitude" value={form.longitude} onChange={(e) => update("longitude", e.target.value)}
           className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
 
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Description</label>
           <textarea rows={3} value={form.description} onChange={(e) => update("description", e.target.value)}
             className="w-full px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] resize-none" />
         </div>
 
         {Number(form.price) > 0 && (
-          <div className="col-span-2 bg-[#F5F7F3] rounded-xl p-4">
+          <div className="sm:col-span-2 bg-[#F5F7F3] rounded-xl p-4">
             <div className="flex items-center justify-between mb-2">
               <p className="text-[#0B1F33] font-bold text-sm">Payment Details (how attendees pay you)</p>
               {savedProfile && (
@@ -211,14 +207,14 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input placeholder="Account holder name" value={form.bankAccountName} onChange={(e) => update("bankAccountName", e.target.value)}
-                className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33] col-span-2" />
+                className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33] sm:col-span-2" />
               <input placeholder="Bank account number" value={form.bankAccountNumber} onChange={(e) => update("bankAccountNumber", e.target.value)}
                 className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33]" />
               <input placeholder="IFSC code" value={form.bankIfsc} onChange={(e) => update("bankIfsc", e.target.value)}
                 className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33]" />
               <input placeholder="UPI ID (e.g. name@bank)" value={form.upiId} onChange={(e) => update("upiId", e.target.value)}
-                className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33] col-span-2" />
-              <div className="col-span-2">
+                className="px-3 py-2 text-xs bg-white rounded-lg border border-gray-200 text-[#0B1F33] sm:col-span-2" />
+              <div className="sm:col-span-2">
                 <label className="text-[#0B1F33]/50 text-[11px] block mb-1">UPI QR code image (optional)</label>
                 {existingQr && <img src={existingQr} alt="" className="w-16 h-16 object-cover rounded-lg mb-1 border border-gray-200" />}
                 <input type="file" accept="image/*" onChange={(e) => setQrFile(e.target.files?.[0] || null)} className="text-xs text-[#0B1F33]" />
@@ -231,17 +227,17 @@ export default function EventForm({ apiUrl, method, redirectTo, initialEvent }) 
         )}
 
         {existingImage && (
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">Current image</label>
             <img src={existingImage} alt="" className="w-32 h-24 object-cover rounded-xl border border-gray-100" />
           </div>
         )}
 
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="text-[#0B1F33]/60 text-xs font-semibold mb-1.5 block">
-            {existingImage ? "Replace image (optional)" : "Event image (JPG/PNG/WEBP, up to 5MB)"}
+            {existingImage ? "Replace image (optional)" : "Event image (optional · JPG/PNG/WEBP, up to 5MB)"}
           </label>
-          <input required={!initialEvent} type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="w-full text-sm text-[#0B1F33]" />
+          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="w-full text-sm text-[#0B1F33]" />
         </div>
       </div>
 

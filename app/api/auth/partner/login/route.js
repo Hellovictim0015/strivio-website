@@ -33,7 +33,7 @@ export async function POST(request) {
   }
 
   if (partner.status === "disabled") {
-    return Response.json({ error: "Your account has been disabled. Contact Strivio support." }, { status: 403 });
+    return Response.json({ error: "Your account has been disabled. Contact Striveo support." }, { status: 403 });
   }
 
   const token = await signToken({ role: "partner", id: partner.id, email: partner.email, name: partner.name });

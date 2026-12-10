@@ -1,5 +1,7 @@
 "use client";
 
+import { formatTime12 } from "@/lib/time";
+
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -23,7 +25,7 @@ function resolveSessions(listing) {
   if (listing?.sessions?.length > 0) {
     return listing.sessions.map((s) => ({
       label: s.label,
-      time: [s.start_time, s.end_time].filter(Boolean).join(" – ") || "Time not specified",
+      time: [s.start_time, s.end_time].filter(Boolean).map(formatTime12).join(" – ") || "Time not specified",
       emoji: sessionEmoji(s.label),
     }));
   }
@@ -102,10 +104,10 @@ function BookingInner() {
     }
   }
 
-  if (loading || membershipLoading) return <div className="max-w-6xl mx-auto px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
+  if (loading || membershipLoading) return <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 text-center text-[#0B1F33]/50">Loading…</div>;
   if (error && !listing) {
     return (
-      <div className="max-w-6xl mx-auto px-8 py-16 text-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 text-center">
         <p className="text-[#0B1F33]/50 mb-4">{error}</p>
         <button onClick={() => router.push("/user/centers")} className="text-[#83C52B] font-semibold">← Back to centers</button>
       </div>
@@ -114,11 +116,11 @@ function BookingInner() {
 
   if (!membership) {
     return (
-      <div className="max-w-xl mx-auto px-8 py-20 text-center">
+      <div className="max-w-xl mx-auto px-4 sm:px-8 py-20 text-center">
         <div className="bg-white rounded-2xl p-10 shadow-sm border border-gray-100">
           <span className="text-5xl mb-4 block">🎫</span>
           <h1 className="text-[#0B1F33] font-black text-2xl mb-2">You need a membership to book</h1>
-          <p className="text-[#0B1F33]/50 mb-6">Get a Strivio membership once, then book and check in at ANY approved gym on the platform — no per-gym payment needed.</p>
+          <p className="text-[#0B1F33]/50 mb-6">Get a Striveo membership once, then book and check in at ANY approved gym on the platform — no per-gym payment needed.</p>
           <button onClick={() => router.push("/pricing")} className="bg-[#83C52B] text-white font-bold rounded-xl px-6 py-3 hover:bg-[#74b024] transition-colors">
             View Membership Plans →
           </button>
@@ -128,7 +130,7 @@ function BookingInner() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10">
       <div className="mb-8">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-[#0B1F33]/50 hover:text-[#0B1F33] text-sm font-medium mb-4 transition-colors">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>

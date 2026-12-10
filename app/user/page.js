@@ -1,14 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { categoryEmoji } from "@/lib/categoryIcon";
+import { distanceKm } from "@/lib/geo";
+import { useUserLocation } from "@/components/LocationProvider";
 
 export default function UserHome() {
   const router = useRouter();
   const [categories, setCategories] = useState([]);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { location } = useUserLocation();
 
   useEffect(() => {
     async function load() {
@@ -20,13 +23,28 @@ export default function UserHome() {
         const catData = await catRes.json();
         const listData = await listRes.json();
         setCategories(catData.categories || []);
-        setListings((listData.listings || []).slice(0, 6));
+        setListings(listData.listings || []);
       } finally {
         setLoading(false);
       }
     }
     load();
   }, []);
+
+  // Closest centers first, using the device's live location.
+  const nearbyListings = useMemo(() => {
+    const withDist = listings.map((c) => ({
+      ...c,
+      distance:
+        location && c.latitude != null && c.longitude != null
+          ? distanceKm(location.lat, location.lng, Number(c.latitude), Number(c.longitude))
+          : null,
+    }));
+    if (location) {
+      withDist.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    }
+    return withDist.slice(0, 6);
+  }, [listings, location]);
 
   return (
     <div>
@@ -37,13 +55,13 @@ export default function UserHome() {
           alt="Hero"
           className="absolute inset-0 w-full h-full object-cover opacity-20"
         />
-        <div className="relative max-w-7xl mx-auto px-8 py-20">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-20">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 bg-[#83C52B]/20 border border-[#83C52B]/30 rounded-full px-4 py-2 mb-6">
               <div className="w-2 h-2 bg-[#83C52B] rounded-full animate-pulse"></div>
               <span className="text-[#83C52B] text-sm font-semibold">{listings.length > 0 ? `${listings.length}+ Centers` : "Discover Centers"}</span>
             </div>
-            <h1 className="text-white font-black text-5xl leading-tight mb-4">
+            <h1 className="text-white font-black text-3xl sm:text-5xl leading-tight mb-4">
               Find Your Perfect<br /><span className="text-[#83C52B]">Fitness Space</span>
             </h1>
             <p className="text-white/60 text-lg mb-8">Discover gyms, sports academies and wellness centers near you. Book instantly, move freely.</p>
@@ -71,7 +89,7 @@ export default function UserHome() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-8 py-12 space-y-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10 sm:space-y-14">
         {/* Activity Categories */}
         <section>
           <div className="flex items-end justify-between mb-6">
@@ -109,7 +127,7 @@ export default function UserHome() {
           <div className="flex items-end justify-between mb-6">
             <div>
               <h2 className="text-[#0B1F33] font-black text-2xl">Nearby Centers</h2>
-              <p className="text-[#0B1F33]/50 text-sm mt-1">{listings.length} centers available</p>
+              <p className="text-[#0B1F33]/50 text-sm mt-1">{location ? "Sorted by distance from your live location" : `${listings.length} centers available`}</p>
             </div>
             <button onClick={() => router.push('/user/centers')} className="text-[#83C52B] font-semibold text-sm hover:underline">
               View all centers →
@@ -119,7 +137,7 @@ export default function UserHome() {
             <p className="text-[#0B1F33]/40 text-sm">No approved centers yet. Check back soon.</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {listings.map((center) => (
+            {nearbyListings.map((center) => (
               <div
                 key={center.id}
                 onClick={() => router.push(`/user/center?id=${center.id}`)}
@@ -136,6 +154,11 @@ export default function UserHome() {
                   <div className="absolute top-3 left-3">
                     <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EAF5D9] text-[#83C52B]">{center.category_name}</span>
                   </div>
+                  {center.distance != null && (
+                    <div className="absolute top-3 right-3">
+                      <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/90 text-[#0B1F33]">📍 {center.distance.toFixed(1)} km</span>
+                    </div>
+                  )}
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -161,16 +184,16 @@ export default function UserHome() {
         {/* CTA Banner */}
         <section className="bg-[#0B1F33] rounded-3xl overflow-hidden relative">
           <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&h=300&fit=crop&auto=format" alt="CTA" className="absolute inset-0 w-full h-full object-cover opacity-15" />
-          <div className="relative px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="relative px-6 sm:px-12 py-8 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <h2 className="text-white font-black text-3xl mb-2">Ready to Start Your Fitness Journey?</h2>
               <p className="text-white/60">Discover centers that fit your goals and book in seconds.</p>
             </div>
             <div className="flex gap-3 flex-shrink-0">
-              <button onClick={() => router.push('/user/explore')} className="bg-[#83C52B] text-white font-bold px-8 py-3.5 rounded-2xl hover:bg-[#74b024] transition-colors">
+              <button onClick={() => router.push('/user/explore')} className="bg-[#83C52B] text-white font-bold px-4 sm:px-8 py-3.5 rounded-2xl hover:bg-[#74b024] transition-colors">
                 Explore Centers
               </button>
-              <button onClick={() => router.push('/user/events')} className="bg-white/10 text-white font-bold px-8 py-3.5 rounded-2xl hover:bg-white/20 transition-colors border border-white/20">
+              <button onClick={() => router.push('/user/events')} className="bg-white/10 text-white font-bold px-4 sm:px-8 py-3.5 rounded-2xl hover:bg-white/20 transition-colors border border-white/20">
                 View Events
               </button>
             </div>

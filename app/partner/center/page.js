@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeTime, formatTime12 } from "@/lib/time";
+
 import { useEffect, useState } from "react";
 import SessionsEditor, { newSession } from "./SessionsEditor";
 
@@ -44,7 +46,7 @@ export default function CenterManagement() {
   function startEditSessions() {
     setSessionsForm(
       sessions.length > 0
-        ? sessions.map((s) => ({ key: `existing-${s.id}`, label: s.label, startTime: s.start_time || "", endTime: s.end_time || "" }))
+        ? sessions.map((s) => ({ key: `existing-${s.id}`, label: s.label, startTime: normalizeTime(s.start_time) || "", endTime: normalizeTime(s.end_time) || "" }))
         : [newSession()]
     );
     setSessionsError("");
@@ -85,8 +87,8 @@ export default function CenterManagement() {
       pincode: partner.pincode || "",
       latitude: partner.latitude ?? "",
       longitude: partner.longitude ?? "",
-      openingTime: partner.opening_time || "",
-      closingTime: partner.closing_time || "",
+      openingTime: normalizeTime(partner.opening_time) || "",
+      closingTime: normalizeTime(partner.closing_time) || "",
       description: partner.description || "",
     });
     setError("");
@@ -185,9 +187,9 @@ export default function CenterManagement() {
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <input type="number" step="0.0000001" placeholder="Longitude" value={form.longitude} onChange={(e) => setForm((f) => ({ ...f, longitude: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
-              <input placeholder="Opening time" value={form.openingTime} onChange={(e) => setForm((f) => ({ ...f, openingTime: e.target.value }))}
+              <input type="time" title="Opening time" value={form.openingTime} onChange={(e) => setForm((f) => ({ ...f, openingTime: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
-              <input placeholder="Closing time" value={form.closingTime} onChange={(e) => setForm((f) => ({ ...f, closingTime: e.target.value }))}
+              <input type="time" title="Closing time" value={form.closingTime} onChange={(e) => setForm((f) => ({ ...f, closingTime: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]" />
               <textarea rows={3} placeholder="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 className="px-4 py-2.5 text-sm bg-[#F5F7F3] rounded-xl border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33] md:col-span-2 resize-none" />
@@ -234,7 +236,7 @@ export default function CenterManagement() {
           <p className="text-[#0B1F33]/40 text-xs mt-1">
             {partner.is_hidden
               ? "Your business is hidden — it won't appear in search, browsing, or your business QR page."
-              : "Your business and listings are visible to users browsing Strivio."}
+              : "Your business and listings are visible to users browsing Striveo."}
           </p>
         </div>
         <button
@@ -278,7 +280,7 @@ export default function CenterManagement() {
           <div className="flex flex-wrap gap-2">
             {sessions.map((s) => (
               <span key={s.id} className="bg-[#F5F7F3] text-[#0B1F33] text-xs font-semibold px-3 py-1.5 rounded-full">
-                {s.label}{(s.start_time || s.end_time) && ` · ${[s.start_time, s.end_time].filter(Boolean).join(" – ")}`}
+                {s.label}{(s.start_time || s.end_time) && ` · ${[s.start_time, s.end_time].filter(Boolean).map(formatTime12).join(" – ")}`}
               </span>
             ))}
           </div>

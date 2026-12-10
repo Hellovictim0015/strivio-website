@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
           <div className="w-9 h-9 bg-[#83C52B] rounded-xl flex items-center justify-center">
             <span className="text-[#0B1F33] font-black text-base">S</span>
           </div>
-          <span className="text-white font-black text-xl tracking-wide">STRIVIO</span>
+          <span className="text-white font-black text-xl tracking-wide">STRIVEO</span>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm p-8">

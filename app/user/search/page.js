@@ -30,7 +30,7 @@ export default function Search() {
   }, [query, selectedCategory]);
 
   return (
-    <div className="max-w-7xl mx-auto px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
       <div className="mb-8">
         <h1 className="text-[#0B1F33] font-black text-3xl mb-2">Search & Filters</h1>
         <div className="flex items-center gap-3 bg-white rounded-2xl px-5 py-3.5 border border-gray-100 max-w-2xl shadow-sm">

@@ -3,6 +3,8 @@ import { getAuthFromCookieStore } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
 import { saveUploadedImages } from "@/lib/upload";
 import { parseLatLng } from "@/lib/geo";
+import { normalizeTime } from "@/lib/time";
+import { findPartnerTooClose, tooCloseMessage } from "@/lib/proximity";
 
 async function requirePartner() {
   const cookieStore = await cookies();
@@ -43,8 +45,10 @@ export async function PUT(request, { params }) {
   const address = formData.get("address")?.toString().trim() ?? listing.address;
   const city = formData.get("city")?.toString().trim() ?? listing.city;
   const phone = formData.get("phone")?.toString().trim() ?? listing.phone;
-  const openingTime = formData.get("openingTime")?.toString().trim() ?? listing.opening_time;
-  const closingTime = formData.get("closingTime")?.toString().trim() ?? listing.closing_time;
+  const openingInput = formData.get("openingTime")?.toString().trim();
+  const openingTime = openingInput ? normalizeTime(openingInput) : listing.opening_time;
+  const closingInput = formData.get("closingTime")?.toString().trim();
+  const closingTime = closingInput ? normalizeTime(closingInput) : listing.closing_time;
   const services = formData.get("services")?.toString().trim() ?? listing.services;
   const newImageFiles = formData.getAll("images").filter((f) => typeof f === "object" && f.size > 0);
   const keepExisting = formData.get("keepExistingImages") !== "false";
@@ -58,9 +62,18 @@ export async function PUT(request, { params }) {
     }
   }
 
+  if ((openingInput && !openingTime) || (closingInput && !closingTime)) {
+    return Response.json({ error: "Please select valid opening and closing times" }, { status: 400 });
+  }
+
   const { latitude, longitude, error: latLngError } = parseLatLng(formData);
   if (latLngError) {
     return Response.json({ error: latLngError }, { status: 400 });
+  }
+
+  const tooClose = await findPartnerTooClose(latitude, longitude, auth.id);
+  if (tooClose) {
+    return Response.json({ error: tooCloseMessage(tooClose) }, { status: 409 });
   }
 
   const category = await queryOne("SELECT id FROM categories WHERE id = ?", [categoryId]);

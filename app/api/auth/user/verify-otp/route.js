@@ -24,10 +24,10 @@ export async function POST(request) {
     return Response.json({ error: result.error }, { status: 400 });
   }
 
-  let user = await queryOne("SELECT id, email, name, status FROM users WHERE email = ?", [normalizedEmail]);
+  let user = await queryOne("SELECT id, email, name, phone, status FROM users WHERE email = ?", [normalizedEmail]);
   if (!user) {
     const insertResult = await query("INSERT INTO users (email) VALUES (?)", [normalizedEmail]);
-    user = { id: insertResult.insertId, email: normalizedEmail, name: null, status: "active" };
+    user = { id: insertResult.insertId, email: normalizedEmail, name: null, phone: null, status: "active" };
   }
 
   if (user.status === "blocked") {
@@ -38,5 +38,5 @@ export async function POST(request) {
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAMES.user, token, cookieOptions("user"));
 
-  return Response.json({ user: { id: user.id, email: user.email, name: user.name } });
+  return Response.json({ user: { id: user.id, email: user.email, name: user.name }, profileComplete: !!(user.name && user.phone) });
 }

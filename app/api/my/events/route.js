@@ -32,16 +32,15 @@ export async function POST(request) {
   const { data, error } = parseEventFields(formData);
   if (error) return Response.json({ error }, { status: 400 });
 
+  // The event image is optional — events without one show a default banner.
   const imageFile = formData.get("image");
-  if (!imageFile || typeof imageFile !== "object" || imageFile.size === 0) {
-    return Response.json({ error: "An event image is required" }, { status: 400 });
-  }
-
-  let imagePath;
-  try {
-    imagePath = await saveUploadedImage(imageFile, "events");
-  } catch (err) {
-    return Response.json({ error: err.message }, { status: 400 });
+  let imagePath = null;
+  if (imageFile && typeof imageFile === "object" && imageFile.size > 0) {
+    try {
+      imagePath = await saveUploadedImage(imageFile, "events");
+    } catch (err) {
+      return Response.json({ error: err.message }, { status: 400 });
+    }
   }
 
   // For a paid event, fall back to the creator's saved payment profile for any

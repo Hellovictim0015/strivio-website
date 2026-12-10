@@ -41,7 +41,7 @@ export default function ManageMyEvents() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-[#0B1F33] font-black text-2xl">My Events</h1>

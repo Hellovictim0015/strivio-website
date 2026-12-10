@@ -34,13 +34,15 @@ export default function SessionsEditor({ sessions, onChange }) {
               className="col-span-5 px-2 py-2 text-xs bg-white rounded-lg border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]"
             />
             <input
-              placeholder="Start (e.g. 6:00 AM)"
+              type="time"
+              title="Start time"
               value={s.startTime}
               onChange={(e) => update(i, { startTime: e.target.value })}
               className="col-span-3 px-2 py-2 text-xs bg-white rounded-lg border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]"
             />
             <input
-              placeholder="End (e.g. 9:00 AM)"
+              type="time"
+              title="End time"
               value={s.endTime}
               onChange={(e) => update(i, { endTime: e.target.value })}
               className="col-span-3 px-2 py-2 text-xs bg-white rounded-lg border border-transparent focus:outline-none focus:border-[#83C52B]/40 text-[#0B1F33]"

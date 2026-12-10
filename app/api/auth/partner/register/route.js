@@ -4,10 +4,21 @@ import { jwtVerify } from "jose";
 import { query, queryOne } from "@/lib/db";
 import { signToken, cookieOptions, COOKIE_NAMES } from "@/lib/auth";
 import { isValidEmail, isStrongPassword } from "@/lib/validate";
+import { normalizeTime } from "@/lib/time";
+import { findPartnerTooClose, tooCloseMessage } from "@/lib/proximity";
 
 const encoder = new TextEncoder();
 
 export async function POST(request) {
+  try {
+    return await handleRegister(request);
+  } catch (err) {
+    console.error("Partner register failed:", err?.code, err?.sqlMessage || err?.message, err);
+    return Response.json({ error: "Registration failed on the server. Please try again later." }, { status: 500 });
+  }
+}
+
+async function handleRegister(request) {
   let body;
   try {
     body = await request.json();
@@ -51,6 +62,24 @@ export async function POST(request) {
   if (!name?.trim() || !businessName?.trim() || !phone?.trim()) {
     return Response.json({ error: "Name, business name and phone are required" }, { status: 400 });
   }
+  // Business details are mandatory so every partner can be shown properly on the map / listings.
+  if (!address?.trim() || !city?.trim() || !pincode?.trim()) {
+    return Response.json({ error: "Address, city and PIN code are required" }, { status: 400 });
+  }
+  if (!/^\d{4,10}$/.test(pincode.trim())) {
+    return Response.json({ error: "Please enter a valid PIN code" }, { status: 400 });
+  }
+  if (latitude === undefined || latitude === null || latitude === "" || longitude === undefined || longitude === null || longitude === "") {
+    return Response.json({ error: "Location is required — tap \"Use my current location\" or enter coordinates" }, { status: 400 });
+  }
+  const opening = normalizeTime(openingTime);
+  const closing = normalizeTime(closingTime);
+  if (!opening || !closing) {
+    return Response.json({ error: "Please select valid opening and closing times" }, { status: 400 });
+  }
+  if (opening === closing) {
+    return Response.json({ error: "Opening and closing time can't be the same" }, { status: 400 });
+  }
   if (!/^[\d+\-\s()]{7,20}$/.test(phone.trim())) {
     return Response.json({ error: "Please enter a valid phone number" }, { status: 400 });
   }
@@ -80,6 +109,11 @@ export async function POST(request) {
   }
 
   const existing = await queryOne("SELECT id, password_hash FROM partners WHERE email = ?", [email]);
+
+  const tooClose = await findPartnerTooClose(lat, lng, existing?.id || 0);
+  if (tooClose) {
+    return Response.json({ error: tooCloseMessage(tooClose) }, { status: 409 });
+  }
   if (existing?.password_hash) {
     return Response.json({ error: "An account already exists with this email. Please login instead." }, { status: 409 });
   }
@@ -96,8 +130,8 @@ export async function POST(request) {
     pincode?.trim() || null,
     lat,
     lng,
-    openingTime?.trim() || null,
-    closingTime?.trim() || null,
+    opening,
+    closing,
     description?.trim() || null,
   ];
   let partnerId;

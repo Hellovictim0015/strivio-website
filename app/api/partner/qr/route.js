@@ -25,7 +25,7 @@ export async function GET(request) {
     return new Response(svg, {
       headers: {
         "Content-Type": "image/svg+xml",
-        "Content-Disposition": `attachment; filename="strivio-${filenameSafe}-business-qr.svg"`,
+        "Content-Disposition": `attachment; filename="striveo-${filenameSafe}-business-qr.svg"`,
       },
     });
   }
@@ -34,7 +34,7 @@ export async function GET(request) {
   return new Response(buffer, {
     headers: {
       "Content-Type": "image/png",
-      "Content-Disposition": `attachment; filename="strivio-${filenameSafe}-business-qr.png"`,
+      "Content-Disposition": `attachment; filename="striveo-${filenameSafe}-business-qr.png"`,
     },
   });
 }
